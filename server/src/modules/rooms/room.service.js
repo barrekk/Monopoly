@@ -53,26 +53,12 @@ const createRoom = async ({ playerName, maxPlayers = 8 }) => {
         roomCode: createRoomCode(),
         hostPlayerId: playerId,
         maxPlayers,
-        players: [
-          {
-            playerId,
-            name,
-            reconnectTokenHash,
-            isConnected: true,
-          },
-        ],
+        players: [{ playerId, name, reconnectTokenHash, isConnected: true }],
       });
 
-      return {
-        room: removeReconnectTokenHashes(room),
-        playerId,
-        reconnectToken,
-      };
+      return { room: removeReconnectTokenHashes(room), playerId, reconnectToken };
     } catch (error) {
-      if (error.code === 11000 && attempt < MAX_CODE_ATTEMPTS - 1) {
-        continue;
-      }
-
+      if (error.code === 11000 && attempt < MAX_CODE_ATTEMPTS - 1) continue;
       throw error;
     }
   }
@@ -91,19 +77,16 @@ const joinRoom = async ({ roomCode, playerName }) => {
   }
 
   const room = await Room.findOne({ roomCode: code });
-
   if (!room) {
     const error = new Error("Room not found.");
     error.statusCode = 404;
     throw error;
   }
-
   if (room.status !== "waiting") {
     const error = new Error("This room is no longer accepting players.");
     error.statusCode = 400;
     throw error;
   }
-
   if (room.players.length >= room.maxPlayers) {
     const error = new Error("This room is full.");
     error.statusCode = 400;
@@ -113,7 +96,6 @@ const joinRoom = async ({ roomCode, playerName }) => {
   const nameAlreadyTaken = room.players.some(
     (player) => player.name.toLowerCase() === name.toLowerCase()
   );
-
   if (nameAlreadyTaken) {
     const error = new Error("This player name is already taken in this room.");
     error.statusCode = 409;
@@ -122,23 +104,16 @@ const joinRoom = async ({ roomCode, playerName }) => {
 
   const playerId = randomUUID();
   const reconnectToken = randomBytes(32).toString("hex");
-
   room.players.push({
     playerId,
     name,
     reconnectTokenHash: hashReconnectToken(reconnectToken),
     isConnected: true,
   });
-
   await room.save();
 
-  return {
-    room: removeReconnectTokenHashes(room),
-    playerId,
-    reconnectToken,
-  };
+  return { room: removeReconnectTokenHashes(room), playerId, reconnectToken };
 };
-
 
 const reconnectPlayer = async ({ roomCode, playerId, reconnectToken }) => {
   const code = typeof roomCode === "string" ? roomCode.trim().toUpperCase() : "";
@@ -179,14 +154,27 @@ const reconnectPlayer = async ({ roomCode, playerId, reconnectToken }) => {
   player.isConnected = true;
   await room.save();
 
-  return {
-    room: removeReconnectTokenHashes(room),
-    playerId: player.playerId,
-  };
+  return { room: removeReconnectTokenHashes(room), playerId: player.playerId };
+};
+
+const setPlayerDisconnected = async ({ roomCode, playerId }) => {
+  const room = await Room.findOne({
+    roomCode,
+    "players.playerId": playerId,
+  });
+
+  if (!room) return;
+
+  const player = room.players.find((item) => item.playerId === playerId);
+  if (!player) return;
+
+  player.isConnected = false;
+  await room.save();
 };
 
 module.exports = {
   createRoom,
   joinRoom,
   reconnectPlayer,
+  setPlayerDisconnected,
 };
