@@ -1,4 +1,4 @@
-const { createRoom } = require("./room.service");
+const { createRoom, joinRoom } = require("./room.service");
 
 const createRoomController = async (req, res) => {
   try {
@@ -16,13 +16,37 @@ const createRoomController = async (req, res) => {
 
     return res.status(error.statusCode || 500).json({
       message:
-        error.statusCode === 400
+        error.statusCode
           ? error.message
           : "An error occurred while creating the room.",
     });
   }
 };
 
+const joinRoomController = async (req, res) => {
+  try {
+    const result = await joinRoom({
+      roomCode: req.body?.roomCode,
+      playerName: req.body?.playerName,
+    });
+
+    return res.status(200).json({
+      message: "Joined room successfully.",
+      ...result,
+    });
+  } catch (error) {
+    console.error("Join room error:", error.message);
+
+    return res.status(error.statusCode || 500).json({
+      message:
+        error.statusCode
+          ? error.message
+          : "An error occurred while joining the room.",
+    });
+  }
+};
+
 module.exports = {
   createRoomController,
+  joinRoomController,
 };
