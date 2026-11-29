@@ -1,4 +1,7 @@
 {
+  "name": "monopoly-server",
+  "version": "1.0.0",
+  "private": true,
   "scripts": {
     "dev": "nodemon src/server.js",
     "start": "node src/server.js"
