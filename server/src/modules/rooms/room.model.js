@@ -75,6 +75,4 @@ const roomSchema = new mongoose.Schema(
   }
 );
 
-roomSchema.index({ roomCode: 1 }, { unique: true });
-
 module.exports = mongoose.model("Room", roomSchema);
