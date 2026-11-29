@@ -1,0 +1,117 @@
+ .hero {
+  min-height: calc(100vh - 85px);
+  padding: 80px 8%;
+  display: grid;
+  grid-template-columns: 1.1fr 0.9fr;
+  align-items: center;
+  gap: 60px;
+}
+
+.hero-tag {
+  display: inline-block;
+  color: #d9b76e;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 3px;
+  margin-bottom: 25px;
+}
+
+.hero-content h1 {
+  margin: 0;
+  font-family: "Playfair Display", serif;
+  font-size: clamp(55px, 7vw, 100px);
+  line-height: 0.95;
+  color: #f5f1e8;
+}
+
+.hero-content h1 span { color: #d9b76e; }
+
+.hero-content p {
+  max-width: 480px;
+  margin: 28px 0;
+  color: #a9b0aa;
+  font-size: 15px;
+  line-height: 1.9;
+}
+
+.hero-buttons { display: flex; gap: 15px; flex-wrap: wrap; }
+
+.hero-buttons button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 16px 23px;
+  border-radius: 6px;
+  font-weight: 700;
+}
+
+.hero-primary {
+  background: #d9b76e;
+  color: #101712;
+  border: 1px solid #d9b76e;
+}
+
+.hero-secondary {
+  background: transparent;
+  color: #f5f1e8;
+  border: 1px solid #4c574f;
+}
+
+.hero-stats { display: flex; gap: 55px; margin-top: 65px; }
+.hero-stats div { display: flex; flex-direction: column; gap: 7px; }
+.hero-stats strong {
+  font-family: "Playfair Display", serif;
+  font-size: 27px;
+  color: #d9b76e;
+}
+.hero-stats span { color: #7e8980; font-size: 10px; letter-spacing: 1.5px; }
+
+.hero-visual { display: flex; align-items: center; justify-content: center; }
+
+.hero-card {
+  width: min(100%, 340px);
+  aspect-ratio: 0.78;
+  padding: 25px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: center;
+  background: linear-gradient(145deg, #244c37, #142b20);
+  border: 7px double #d9b76e;
+  border-radius: 12px;
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.4);
+  transform: rotate(5deg);
+}
+
+.hero-card-top,
+.hero-card-bottom {
+  color: #d9b76e;
+  font-family: "Playfair Display", serif;
+  font-weight: 800;
+  letter-spacing: 3px;
+}
+
+.hero-card-center {
+  width: 155px;
+  height: 155px;
+  display: grid;
+  place-items: center;
+  border: 3px solid #d9b76e;
+  border-radius: 50%;
+  color: #d9b76e;
+  font-family: "Playfair Display", serif;
+  font-size: 100px;
+  font-weight: 800;
+}
+
+@media (max-width: 900px) {
+  .hero { grid-template-columns: 1fr; padding: 65px 6%; }
+  .hero-visual { display: none; }
+}
+
+@media (max-width: 500px) {
+  .hero-stats { gap: 25px; }
+  .hero-stats strong { font-size: 22px; }
+  .hero-stats span { font-size: 8px; }
+}
