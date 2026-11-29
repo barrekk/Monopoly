@@ -14,7 +14,7 @@ const hashReconnectToken = (token) => {
   return createHash("sha256").update(token).digest("hex");
 };
 
-const createRoom = async ({ playerName, maxPlayers = 8 }) => {
+const validatePlayerName = (playerName) => {
   const name = typeof playerName === "string" ? playerName.trim() : "";
 
   if (name.length < 2 || name.length > 20) {
@@ -22,6 +22,20 @@ const createRoom = async ({ playerName, maxPlayers = 8 }) => {
     error.statusCode = 400;
     throw error;
   }
+
+  return name;
+};
+
+const removeReconnectTokenHashes = (room) => {
+  const roomData = room.toObject();
+  roomData.players = roomData.players.map(
+    ({ reconnectTokenHash: _hash, ...player }) => player
+  );
+  return roomData;
+};
+
+const createRoom = async ({ playerName, maxPlayers = 8 }) => {
+  const name = validatePlayerName(playerName);
 
   if (!Number.isInteger(maxPlayers) || maxPlayers < 2 || maxPlayers > 8) {
     const error = new Error("maxPlayers must be an integer between 2 and 8.");
@@ -49,13 +63,8 @@ const createRoom = async ({ playerName, maxPlayers = 8 }) => {
         ],
       });
 
-      const roomData = room.toObject();
-      roomData.players = roomData.players.map(
-        ({ reconnectTokenHash: _hash, ...player }) => player
-      );
-
       return {
-        room: roomData,
+        room: removeReconnectTokenHashes(room),
         playerId,
         reconnectToken,
       };
@@ -71,6 +80,66 @@ const createRoom = async ({ playerName, maxPlayers = 8 }) => {
   throw new Error("Could not generate a unique room code. Please try again.");
 };
 
+const joinRoom = async ({ roomCode, playerName }) => {
+  const code = typeof roomCode === "string" ? roomCode.trim().toUpperCase() : "";
+  const name = validatePlayerName(playerName);
+
+  if (!/^[A-Z0-9]{6}$/.test(code)) {
+    const error = new Error("Room code must contain 6 letters or numbers.");
+    error.statusCode = 400;
+    throw error;
+  }
+
+  const room = await Room.findOne({ roomCode: code });
+
+  if (!room) {
+    const error = new Error("Room not found.");
+    error.statusCode = 404;
+    throw error;
+  }
+
+  if (room.status !== "waiting") {
+    const error = new Error("This room is no longer accepting players.");
+    error.statusCode = 400;
+    throw error;
+  }
+
+  if (room.players.length >= room.maxPlayers) {
+    const error = new Error("This room is full.");
+    error.statusCode = 400;
+    throw error;
+  }
+
+  const nameAlreadyTaken = room.players.some(
+    (player) => player.name.toLowerCase() === name.toLowerCase()
+  );
+
+  if (nameAlreadyTaken) {
+    const error = new Error("This player name is already taken in this room.");
+    error.statusCode = 409;
+    throw error;
+  }
+
+  const playerId = randomUUID();
+  const reconnectToken = randomBytes(32).toString("hex");
+
+  room.players.push({
+    playerId,
+    name,
+    reconnectTokenHash: hashReconnectToken(reconnectToken),
+    isConnected: true,
+  });
+
+  await room.save();
+
+  return {
+    room: removeReconnectTokenHashes(room),
+    playerId,
+    reconnectToken,
+  };
+};
+
 module.exports = {
   createRoom,
+  joinRoom,
 };
