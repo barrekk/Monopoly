@@ -5,6 +5,7 @@ require("dotenv").config();
 
 const connectDB = require("./config/database");
 const initializeSocket = require("./sockets");
+const roomRoutes = require("./modules/rooms/room.routes");
 
 const app = express();
 const server = http.createServer(app);
@@ -14,6 +15,9 @@ initializeSocket(server);
 // Middlewares
 app.use(cors());
 app.use(express.json());
+
+// API Routes
+app.use("/api/rooms", roomRoutes);
 
 // Test Route
 app.get("/", (req, res) => {
