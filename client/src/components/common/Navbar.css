@@ -1,0 +1,74 @@
+.navbar {
+  width: 100%;
+  height: 85px;
+  padding: 0 8%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.navbar-logo {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: #d9b76e;
+  font-family: "Playfair Display", serif;
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: 2px;
+}
+
+.navbar-links,
+.navbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 32px;
+}
+
+.navbar-links a {
+  color: #a9b0aa;
+  font-size: 14px;
+  transition: color 0.2s;
+}
+
+.navbar-links a:hover {
+  color: #d9b76e;
+}
+
+.language-btn,
+.login-btn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border: none;
+  background: transparent;
+  color: #f5f1e8;
+  font-size: 14px;
+}
+
+.login-btn {
+  padding: 12px 22px;
+  border: 1px solid #d9b76e;
+  border-radius: 6px;
+  color: #d9b76e;
+}
+
+.login-btn:hover {
+  background: #d9b76e;
+  color: #101712;
+}
+
+.mobile-menu {
+  display: none;
+  background: transparent;
+  color: white;
+  border: none;
+}
+
+@media (max-width: 768px) {
+  .navbar { padding: 0 5%; }
+  .navbar-links,
+  .navbar-actions { display: none; }
+  .mobile-menu { display: block; }
+}
