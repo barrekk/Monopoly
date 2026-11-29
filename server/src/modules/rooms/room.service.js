@@ -1,4 +1,4 @@
-const { randomBytes, randomInt, randomUUID, createHash } = require("crypto");
+const { randomBytes, randomInt, randomUUID, createHash, timingSafeEqual } = require("crypto");
 const Room = require("./room.model");
 
 const ROOM_CODE_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
@@ -139,7 +139,54 @@ const joinRoom = async ({ roomCode, playerName }) => {
   };
 };
 
+
+const reconnectPlayer = async ({ roomCode, playerId, reconnectToken }) => {
+  const code = typeof roomCode === "string" ? roomCode.trim().toUpperCase() : "";
+  const id = typeof playerId === "string" ? playerId.trim() : "";
+  const token = typeof reconnectToken === "string" ? reconnectToken.trim() : "";
+
+  if (!/^[A-Z0-9]{6}$/.test(code) || !id || !/^[a-f0-9]{64}$/i.test(token)) {
+    const error = new Error("Room code, player ID, or reconnect token is invalid.");
+    error.statusCode = 400;
+    throw error;
+  }
+
+  const room = await Room.findOne({
+    roomCode: code,
+    "players.playerId": id,
+  }).select("+players.reconnectTokenHash");
+
+  if (!room) {
+    const error = new Error("Room or player not found.");
+    error.statusCode = 404;
+    throw error;
+  }
+
+  const player = room.players.find((item) => item.playerId === id);
+  const storedHash = player?.reconnectTokenHash;
+  const providedHash = hashReconnectToken(token);
+
+  if (
+    typeof storedHash !== "string" ||
+    storedHash.length !== providedHash.length ||
+    !timingSafeEqual(Buffer.from(storedHash, "hex"), Buffer.from(providedHash, "hex"))
+  ) {
+    const error = new Error("Reconnect token is incorrect.");
+    error.statusCode = 401;
+    throw error;
+  }
+
+  player.isConnected = true;
+  await room.save();
+
+  return {
+    room: removeReconnectTokenHashes(room),
+    playerId: player.playerId,
+  };
+};
+
 module.exports = {
   createRoom,
   joinRoom,
+  reconnectPlayer,
 };
