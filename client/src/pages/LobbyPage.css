@@ -1,0 +1,27 @@
+.lobby-page{min-height:100vh;color:#f5f1e8;background:#101912}
+.lobby-header{height:76px;padding:0 clamp(20px,6vw,90px);display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #ffffff12}
+.lobby-back{display:flex;align-items:center;gap:9px;color:#a9b0aa;background:none;border:0;font-size:12px;cursor:pointer}.lobby-back:hover{color:#e7c984}
+.lobby-brand{font-family:Georgia,serif;font-weight:900;letter-spacing:3px;font-size:18px}.lobby-brand span,.lobby-heading h1 span{color:#d9b76e}
+.lobby-live{display:flex;align-items:center;gap:8px;color:#9ba39c;font-size:11px}.lobby-live i{width:7px;height:7px;border-radius:50%;background:#d6a34d}.lobby-live.online i{background:#76bd82;box-shadow:0 0 10px #76bd8280}
+.lobby-content{width:min(100% - 40px,720px);margin:0 auto;padding:70px 0 55px}
+.lobby-heading{text-align:center;margin-bottom:38px}.lobby-eyebrow{color:#d9b76e;font-size:10px;font-weight:800;letter-spacing:3px}
+.lobby-heading h1{margin:12px 0 10px;font-family:Georgia,serif;font-size:clamp(32px,5vw,46px);font-weight:600}.lobby-heading p{margin:0;color:#9ba39c;font-size:13px}
+.lobby-error{margin-bottom:20px;padding:12px 15px;color:#ffb4a9;background:#b4372d1f;border:1px solid #dc5a4b40;border-radius:6px;font-size:12px}
+.lobby-room-code{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:20px 24px;background:#17231b;border:1px solid #d9b76e40;border-radius:9px}
+.lobby-room-code div{display:flex;flex-direction:column;gap:8px}.lobby-room-code div span{color:#9ba39c;font-size:9px;font-weight:800;letter-spacing:2px}
+.lobby-room-code strong{color:#e7c984;font-size:27px;letter-spacing:7px}
+.lobby-room-code button{display:flex;align-items:center;gap:8px;padding:10px 13px;color:#d9b76e;background:#d9b76e16;border:1px solid #d9b76e40;border-radius:5px;font-size:11px;font-weight:700;cursor:pointer}
+.lobby-players{margin-top:30px}.lobby-section-heading{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.lobby-section-heading>div{display:flex;align-items:center;gap:10px;color:#d9b76e}.lobby-section-heading h2{margin:0;color:#f5f1e8;font-family:Georgia,serif;font-size:19px;font-weight:500}
+.lobby-section-heading>span{color:#a9b0aa;font-size:12px}
+.lobby-player-list{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.player-card,.lobby-empty-slot{min-height:68px;display:flex;align-items:center;gap:12px;padding:12px 14px;background:#17231b;border:1px solid #ffffff12;border-radius:7px}
+.player-avatar{width:38px;height:38px;display:grid;place-items:center;flex:none;color:#e7c984;background:#d9b76e1a;border:1px solid #d9b76e35;border-radius:50%;font-family:Georgia,serif;font-size:17px}
+.player-card-info{min-width:0;display:flex;flex-direction:column;gap:4px}.player-card-info>strong{overflow:hidden;color:#f5f1e8;font-size:12px;text-overflow:ellipsis;white-space:nowrap}
+.player-host{display:flex;align-items:center;gap:4px;color:#d9b76e;font-size:9px;font-weight:800;letter-spacing:1px}
+.player-connection{display:flex;align-items:center;gap:5px;margin-left:auto;font-size:10px}.player-connection.online{color:#83c58d}.player-connection.offline{color:#8b918c}
+.lobby-empty-slot{border:1px dashed #ffffff20;background:#131e16}.lobby-empty-slot>span{width:34px;height:34px;display:grid;place-items:center;color:#6f7b71;border:1px dashed #657166;border-radius:50%;font-size:20px}.lobby-empty-slot p{color:#78837a;font-size:11px}
+.lobby-loading{display:flex;justify-content:center;align-items:center;gap:10px;min-height:100px;color:#a9b0aa;font-size:12px}.lobby-loading svg{color:#d9b76e;animation:lobby-spin 1s linear infinite}@keyframes lobby-spin{to{transform:rotate(360deg)}}
+.lobby-wait-note{display:flex;align-items:flex-start;gap:11px;margin-top:22px;padding:15px 17px;color:#d9b76e;background:#d9b76e12;border:1px solid #d9b76e24;border-radius:7px}.lobby-wait-note p{margin:0;color:#a9b0aa;font-size:11px;line-height:1.6}.lobby-wait-note strong{color:#e7c984}
+.lobby-leave{display:flex;align-items:center;gap:8px;margin:25px auto 0;padding:10px 14px;color:#a9b0aa;background:transparent;border:1px solid #ffffff20;border-radius:5px;font-size:11px;cursor:pointer}.lobby-leave:hover{color:#ffb4a9;border-color:#ffb4a955}
+@media(max-width:560px){.lobby-header{height:65px}.lobby-back{font-size:0}.lobby-back svg{width:20px;height:20px}.lobby-content{padding-top:48px}.lobby-room-code{padding:17px}.lobby-room-code strong{font-size:22px;letter-spacing:5px}.lobby-player-list{grid-template-columns:1fr}.lobby-room-code button{font-size:0}.lobby-room-code button svg{width:18px;height:18px}}
