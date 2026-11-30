@@ -59,3 +59,25 @@
 .go-pawn b{position:absolute;z-index:1;top:2px;left:50%;transform:translateX(-50%);color:#fff;font:900 8px Arial;text-shadow:0 1px 2px #000}
 .tile-pawn{position:absolute;right:3px;bottom:3px;width:14px;height:19px;transform:translateZ(20px)}
 @media(max-width:760px){.monopoly-board-shell{overflow-x:auto;padding:12px 0 48px}.go-board-stage{min-width:680px;width:100%;padding:12px 10px 46px}.go-board{border-radius:18px}.go-tile{border-radius:6px}}
+
+/* Open green center inspired by the supplied MONOPOLY GO reference */
+.go-city-scene.go-center-green{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:clamp(5px,1vw,12px);border:clamp(5px,.8vw,9px) solid #d5a66a;
+  border-radius:4px;
+  background:radial-gradient(ellipse at 50% 45%,#9cbd4e 0%,#83a83e 57%,#6c9135 100%);
+  box-shadow:inset 0 0 0 3px #f3d08a,inset 0 0 35px #466b2d55;
+}
+.go-center-glow{position:absolute;inset:7%;border:2px solid #d7bd7b88;background:repeating-linear-gradient(0deg,#ffffff08 0 2px,transparent 2px 14px);pointer-events:none}
+.go-center-logo{
+  position:relative;z-index:1;padding:clamp(7px,1.25vw,15px) clamp(18px,4vw,48px);
+  border:clamp(3px,.45vw,5px) solid #fff8e8;outline:2px solid #d6a45f;
+  background:linear-gradient(180deg,#f36c55,#d9433c 58%,#b92e36);
+  box-shadow:0 6px 0 #9b503a,0 10px 18px #304d2870,inset 0 2px 0 #ffffff8c;
+  color:#fffdf1;font-family:Arial,sans-serif;font-size:clamp(17px,4.3vw,52px);
+  font-weight:1000;letter-spacing:-2px;line-height:1;text-align:center;
+  text-shadow:0 3px 0 #9f3c35,0 5px 8px #552c2c66;transform:rotate(-2deg);
+}
+.go-center-subtitle{position:relative;z-index:1;color:#f7e5a7;font-family:Arial,sans-serif;font-size:clamp(7px,.9vw,11px);font-weight:1000;letter-spacing:clamp(2px,.45vw,5px);text-shadow:0 2px 3px #3d5b2c}
+.go-center-star{position:absolute;color:#f7d86e;font-size:clamp(14px,2vw,24px);text-shadow:0 2px 4px #39582e}
+.star-one{top:19%;left:17%}.star-two{right:17%;bottom:18%}
