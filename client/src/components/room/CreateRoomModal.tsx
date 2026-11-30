@@ -8,7 +8,9 @@ interface RoomResponse {
   playerId: string;
   reconnectToken: string;
 }
-export default function CreateRoomModal({ onClose }: { onClose: () => void }) {
+interface Props { onClose: () => void; onContinue: () => void; }
+
+export default function CreateRoomModal({ onClose, onContinue }: Props) {
   const [name, setName] = useState("");
   const [maxPlayers, setMaxPlayers] = useState(6);
   const [loading, setLoading] = useState(false);
@@ -42,7 +44,7 @@ export default function CreateRoomModal({ onClose }: { onClose: () => void }) {
         <h2 id="create-title">Your table is ready.</h2><p>Share this code with your friends so they can join.</p>
         <div className="room-code-box"><strong>{created.room.roomCode}</strong><button onClick={copyCode}><Copy size={16} />{copied ? "Copied" : "Copy"}</button></div>
         <div className="room-success-meta"><Users size={17} />1 / {created.room.maxPlayers} players</div>
-        <button className="room-submit" onClick={onClose}>Continue</button>
+        <button className="room-submit" onClick={onContinue}>Continue to lobby</button>
       </div> : <>
         <div className="room-modal-icon"><Users size={24} /></div><span className="room-eyebrow">NEW GAME</span>
         <h2 id="create-title">Create a room</h2><p className="room-modal-description">Set up your table and invite your friends.</p>
