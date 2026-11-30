@@ -3,6 +3,7 @@ const {
   reconnectPlayer,
   setPlayerDisconnected,
   getRoomState,
+  startRoom,
 } = require("../modules/rooms/room.service");
 
 const initializeSocket = (httpServer) => {
@@ -44,6 +45,18 @@ const initializeSocket = (httpServer) => {
     const room = await getRoomState(roomCode);
     if (room) io.to(roomCode).emit("room:state", room);
     console.log(`Player ${playerId} connected to room ${roomCode}`);
+
+    socket.on("room:start", async (acknowledge) => {
+      try {
+        const startedRoom = await startRoom({ roomCode, playerId });
+        io.to(roomCode).emit("room:state", startedRoom);
+        if (typeof acknowledge === "function") acknowledge({ success: true });
+      } catch (error) {
+        if (typeof acknowledge === "function") {
+          acknowledge({ success: false, message: error.message || "Could not start the game." });
+        }
+      }
+    });
 
     socket.on("disconnect", async () => {
       if (activePlayers.get(playerKey) !== socket.id) return;
