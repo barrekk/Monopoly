@@ -10,17 +10,15 @@ function Navbar() {
       </a>
 
       <div className="navbar-links">
-        <a href="/">Accueil</a>
-        <a href="#about">À propos</a>
-        <a href="#rules">Règles</a>
+        <a href="/">Home</a>
       </div>
 
       <div className="navbar-actions">
         <button className="language-btn" type="button">
           <Globe size={18} />
-          FR
+          EN
         </button>
-        <button className="login-btn" type="button">Se connecter</button>
+        <button className="login-btn" type="button">Sign in</button>
       </div>
 
       <button className="mobile-menu" type="button" aria-label="Open menu">

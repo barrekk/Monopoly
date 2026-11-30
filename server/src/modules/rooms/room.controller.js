@@ -1,4 +1,4 @@
-const { createRoom, joinRoom, reconnectPlayer } = require("./room.service");
+const { createRoom, joinRoom, reconnectPlayer, leaveRoom } = require("./room.service");
 
 const createRoomController = async (req, res) => {
   try {
@@ -71,8 +71,32 @@ const reconnectPlayerController = async (req, res) => {
   }
 };
 
+const leaveRoomController = async (req, res) => {
+  try {
+    const { roomCode, room } = await leaveRoom({
+      roomCode: req.body?.roomCode,
+      playerId: req.body?.playerId,
+      reconnectToken: req.body?.reconnectToken,
+    });
+
+    if (room) req.app.get("io").to(roomCode).emit("room:state", room);
+
+    return res.status(200).json({ message: "Left room successfully." });
+  } catch (error) {
+    console.error("Leave room error:", error.message);
+
+    return res.status(error.statusCode || 500).json({
+      message:
+        error.statusCode
+          ? error.message
+          : "An error occurred while leaving the room.",
+    });
+  }
+};
+
 module.exports = {
   createRoomController,
   joinRoomController,
   reconnectPlayerController,
+  leaveRoomController,
 };

@@ -1,14 +1,14 @@
 const { Server } = require("socket.io");
 const {
   reconnectPlayer,
-  setPlayerDisconnected,
+  setPlayerConnection,
   getRoomState,
   startRoom,
 } = require("../modules/rooms/room.service");
 
-const initializeSocket = (httpServer) => {
+const initializeSocket = (httpServer, corsOrigins) => {
   const io = new Server(httpServer, {
-    cors: { origin: "*", methods: ["GET", "POST"] },
+    cors: { origin: corsOrigins, methods: ["GET", "POST"] },
   });
   const activePlayers = new Map();
 
@@ -42,10 +42,6 @@ const initializeSocket = (httpServer) => {
       io.sockets.sockets.get(previousSocketId)?.disconnect(true);
     }
 
-    const room = await getRoomState(roomCode);
-    if (room) io.to(roomCode).emit("room:state", room);
-    console.log(`Player ${playerId} connected to room ${roomCode}`);
-
     socket.on("room:start", async (acknowledge) => {
       try {
         const startedRoom = await startRoom({ roomCode, playerId });
@@ -62,7 +58,7 @@ const initializeSocket = (httpServer) => {
       if (activePlayers.get(playerKey) !== socket.id) return;
       activePlayers.delete(playerKey);
       try {
-        await setPlayerDisconnected({ roomCode, playerId });
+        await setPlayerConnection({ roomCode, playerId, isConnected: false });
         const updatedRoom = await getRoomState(roomCode);
         if (updatedRoom) io.to(roomCode).emit("room:state", updatedRoom);
         console.log(`Player ${playerId} disconnected from room ${roomCode}`);
@@ -70,6 +66,21 @@ const initializeSocket = (httpServer) => {
         console.error("Failed to update player connection status:", error.message);
       }
     });
+
+    // Listeners are registered above, so no event is missed during these database calls.
+    try {
+      await setPlayerConnection({ roomCode, playerId, isConnected: true });
+      // The socket may have closed while the update was running.
+      if (!socket.connected && !activePlayers.has(playerKey)) {
+        await setPlayerConnection({ roomCode, playerId, isConnected: false });
+      }
+      const room = await getRoomState(roomCode);
+      if (room) io.to(roomCode).emit("room:state", room);
+      console.log(`Player ${playerId} connected to room ${roomCode}`);
+    } catch (error) {
+      console.error("Failed to initialize player connection:", error.message);
+      socket.disconnect(true);
+    }
   });
 
   return io;

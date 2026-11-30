@@ -6,18 +6,24 @@ require("dotenv").config();
 const connectDB = require("./config/database");
 const initializeSocket = require("./sockets");
 const roomRoutes = require("./modules/rooms/room.routes");
+const rateLimit = require("./middlewares/rateLimit");
 
 const app = express();
 const server = http.createServer(app);
 
-initializeSocket(server);
+// Comma-separated list of allowed front-end origins.
+const corsOrigins = (process.env.CLIENT_URL || "http://localhost:5173")
+  .split(",")
+  .map((origin) => origin.trim());
+
+app.set("io", initializeSocket(server, corsOrigins));
 
 // Middlewares
-app.use(cors());
+app.use(cors({ origin: corsOrigins }));
 app.use(express.json());
 
 // API Routes
-app.use("/api/rooms", roomRoutes);
+app.use("/api/rooms", rateLimit({ windowMs: 60_000, max: 30 }), roomRoutes);
 
 // Test Route
 app.get("/", (req, res) => {

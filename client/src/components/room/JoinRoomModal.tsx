@@ -1,13 +1,11 @@
 import { useState, type FormEvent } from "react";
 import { X, DoorOpen, LoaderCircle, Check } from "lucide-react";
 import { api } from "../../services/api";
+import { getErrorMessage, leaveCurrentRoom } from "../../services/rooms";
+import { saveSession } from "../../services/session";
+import type { RoomResponse } from "../../types/room";
 import "./RoomModals.css";
 
-interface RoomResponse {
-  room: { roomCode: string; maxPlayers: number; players: { playerId: string; name: string }[] };
-  playerId: string;
-  reconnectToken: string;
-}
 interface Props { onClose: () => void; onContinue: () => void; }
 
 export default function JoinRoomModal({ onClose, onContinue }: Props) {
@@ -19,17 +17,23 @@ export default function JoinRoomModal({ onClose, onContinue }: Props) {
     event.preventDefault(); setError(""); setLoading(true);
     try {
       const { data } = await api.post<RoomResponse>("/rooms/join", { playerName: name.trim(), roomCode: code });
-      sessionStorage.setItem("monopoly-session", JSON.stringify({ roomCode: data.room.roomCode, playerId: data.playerId, reconnectToken: data.reconnectToken, playerName: name.trim() }));
+      saveSession(data, name.trim());
       setJoined(data);
     } catch (err: unknown) {
-      const response = (err as { response?: { data?: { message?: string } } })?.response;
-      setError(response?.data?.message || "Server connection failed. Please try again.");
+      setError(getErrorMessage(err));
     } finally { setLoading(false); }
   }
 
-  return <div className="room-modal-backdrop" onMouseDown={e => { if (e.target === e.currentTarget) onClose(); }}>
+  // Closing the window without continuing to the lobby frees the player's seat.
+  function close() {
+    if (loading) return;
+    if (joined) leaveCurrentRoom().catch(() => { /* the seat stays offline if the server is unreachable */ });
+    onClose();
+  }
+
+  return <div className="room-modal-backdrop" onMouseDown={e => { if (e.target === e.currentTarget) close(); }}>
     <section className="room-modal" role="dialog" aria-modal="true" aria-labelledby="join-title">
-      <button className="room-modal-close" onClick={onClose} aria-label="Close"><X size={20} /></button>
+      <button className="room-modal-close" onClick={close} disabled={loading} aria-label="Close"><X size={20} /></button>
       {joined ? <div className="room-success">
         <div className="room-modal-icon success"><Check size={25} /></div><span className="room-eyebrow">YOU'RE IN</span>
         <h2 id="join-title">Welcome to the table.</h2><p>You joined room <strong>{joined.room.roomCode}</strong> successfully.</p>
