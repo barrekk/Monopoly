@@ -106,4 +106,38 @@ const setPlayerDisconnected = async ({ roomCode, playerId }) => {
   await room.save();
 };
 
-module.exports = { createRoom, joinRoom, reconnectPlayer, setPlayerDisconnected, getRoomState };
+const startRoom = async ({ roomCode, playerId }) => {
+  const code = typeof roomCode === "string" ? roomCode.trim().toUpperCase() : "";
+  const room = await Room.findOne({ roomCode: code });
+  if (!room) {
+    const error = new Error("Room not found.");
+    error.statusCode = 404;
+    throw error;
+  }
+  if (room.hostPlayerId !== playerId) {
+    const error = new Error("Only the host can start the game.");
+    error.statusCode = 403;
+    throw error;
+  }
+  if (room.status !== "waiting") {
+    const error = new Error("This game has already started.");
+    error.statusCode = 409;
+    throw error;
+  }
+  if (room.players.length < 2) {
+    const error = new Error("At least 2 players are required to start.");
+    error.statusCode = 400;
+    throw error;
+  }
+  if (room.players.some((player) => !player.isConnected)) {
+    const error = new Error("All players must be connected before starting.");
+    error.statusCode = 400;
+    throw error;
+  }
+
+  room.status = "playing";
+  await room.save();
+  return removeReconnectTokenHashes(room);
+};
+
+module.exports = { createRoom, joinRoom, reconnectPlayer, setPlayerDisconnected, getRoomState, startRoom };
