@@ -59,19 +59,12 @@ function Pawn({ color, number, className = "" }: { color: string; number: string
 
 function CityScene() {
   return (
-    <div className="go-city-scene" dir="rtl">
-      <div className="city-sun" />
-      <div className="city-cloud cloud-a" /><div className="city-cloud cloud-b" />
-      <div className="city-sign">تونس <span>✦</span></div>
-      <div className="city-road"><i /><i /><i /></div>
-      <div className="city-park"><span>🌴</span><span>🌳</span><span>🌴</span></div>
-      <div className="city-building building-one"><i /><b /><span /></div>
-      <div className="city-building building-two"><i /><b /><span /></div>
-      <div className="city-building building-three"><i /><b /><span /></div>
-      <div className="city-building building-four"><i /><b /><span /></div>
-      <div className="city-landmark"><span>🏛️</span><b>معالم تونس</b></div>
-      <div className="city-water" />
-      <div className="city-scene-caption">ابنِ إمبراطوريتك</div>
+    <div className="go-city-scene go-center-green">
+      <div className="go-center-glow" />
+      <div className="go-center-logo">MONOPOLY</div>
+      <div className="go-center-subtitle">TUNISIA EDITION</div>
+      <span className="go-center-star star-one">✦</span>
+      <span className="go-center-star star-two">✦</span>
     </div>
   );
 }
