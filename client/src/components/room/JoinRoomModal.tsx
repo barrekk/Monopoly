@@ -8,7 +8,9 @@ interface RoomResponse {
   playerId: string;
   reconnectToken: string;
 }
-export default function JoinRoomModal({ onClose }: { onClose: () => void }) {
+interface Props { onClose: () => void; onContinue: () => void; }
+
+export default function JoinRoomModal({ onClose, onContinue }: Props) {
   const [name, setName] = useState(""); const [code, setCode] = useState("");
   const [loading, setLoading] = useState(false); const [error, setError] = useState("");
   const [joined, setJoined] = useState<RoomResponse | null>(null);
@@ -32,7 +34,7 @@ export default function JoinRoomModal({ onClose }: { onClose: () => void }) {
         <div className="room-modal-icon success"><Check size={25} /></div><span className="room-eyebrow">YOU'RE IN</span>
         <h2 id="join-title">Welcome to the table.</h2><p>You joined room <strong>{joined.room.roomCode}</strong> successfully.</p>
         <div className="room-success-meta"><DoorOpen size={17} />{joined.room.players.length} / {joined.room.maxPlayers} players</div>
-        <button className="room-submit" onClick={onClose}>Continue</button>
+        <button className="room-submit" onClick={onContinue}>Continue to lobby</button>
       </div> : <>
         <div className="room-modal-icon"><DoorOpen size={24} /></div><span className="room-eyebrow">JOIN A GAME</span>
         <h2 id="join-title">Join a room</h2><p className="room-modal-description">Enter the room code shared by your friend.</p>
