@@ -1,0 +1,10 @@
+.board-preview-page{min-height:100vh;padding:0 clamp(16px,4vw,56px) 34px;color:#f5f1e8;background:#101912}
+.board-preview-header{height:68px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #ffffff18}
+.board-preview-brand{color:#f5f1e8;text-decoration:none;font-family:Georgia,serif;font-weight:900;letter-spacing:3px}
+.board-preview-brand span,.board-preview-intro h1 span{color:#d9b76e}
+.board-preview-header>span{color:#9ba39c;font-size:10px;font-weight:800;letter-spacing:2px}
+.board-preview-intro{text-align:center;padding:38px 0 12px}
+.board-preview-intro>span{color:#d9b76e;font-size:10px;font-weight:800;letter-spacing:3px}
+.board-preview-intro h1{margin:10px 0;font-family:Georgia,serif;font-size:clamp(30px,5vw,44px);font-weight:600}
+.board-preview-intro p{margin:0;color:#9ba39c;font-size:12px}
+.board-preview-footer{margin:0 auto;color:#89948b;text-align:center;font-size:9px;font-weight:800;letter-spacing:2px}
