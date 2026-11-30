@@ -3,18 +3,18 @@ import "./BoardPreviewPage.css";
 
 export default function BoardPreviewPage() {
   return (
-    <main className="board-preview-page">
+    <main className="board-preview-page" dir="rtl">
       <header className="board-preview-header">
-        <a href="/" className="board-preview-brand">MONOPOLY<span>.</span></a>
-        <span>CARTOON 3D PREVIEW</span>
+        <a href="/" className="board-preview-brand">مونوبولي<span>.</span></a>
+        <span>معاينة ثلاثية الأبعاد</span>
       </header>
       <section className="board-preview-intro">
-        <span>THE GAME BOARD · 3D CONCEPT</span>
-        <h1>A whole new way to play<span>.</span></h1>
-        <p>Colorful 3D board, raised spaces and miniature game pieces.</p>
+        <span>لوحة اللعب · تصميم أولي</span>
+        <h1>مونوبولي بنكهة تونسية<span>.</span></h1>
+        <p>لوحة ملوّنة، خانات بارزة ومجسّمات صغيرة مستوحاة من تونس.</p>
       </section>
       <MonopolyBoard />
-      <footer className="board-preview-footer">40 SPACES · CARTOON 3D STYLE · DESIGN DRAFT</footer>
+      <footer className="board-preview-footer">٤٠ خانة · تصميم ثلاثي الأبعاد · نسخة أولية</footer>
     </main>
   );
 }
