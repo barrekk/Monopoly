@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { ArrowLeft, Copy, Crown, DoorOpen, LoaderCircle, Users } from "lucide-react";
+import { ArrowLeft, Copy, Crown, DoorOpen, LoaderCircle, Play, Users } from "lucide-react";
 import PlayerCard from "../components/room/PlayerCard";
 import { socket } from "../services/socket";
 import "./LobbyPage.css";
@@ -17,6 +17,8 @@ export default function LobbyPage() {
   }, []);
   const [room, setRoom] = useState<RoomState | null>(null);
   const [connectionError, setConnectionError] = useState("");
+  const [startError, setStartError] = useState("");
+  const [starting, setStarting] = useState(false);
   const [copied, setCopied] = useState(false);
 
   useEffect(() => {
@@ -30,7 +32,11 @@ export default function LobbyPage() {
       playerId: session.playerId,
       reconnectToken: session.reconnectToken,
     };
-    const handleRoomState = (nextRoom: RoomState) => setRoom(nextRoom);
+    const handleRoomState = (nextRoom: RoomState) => {
+      setRoom(nextRoom);
+      setStarting(false);
+      setStartError("");
+    };
     const handleConnectError = (error: Error) => setConnectionError(error.message || "Could not connect to the room.");
     socket.on("room:state", handleRoomState);
     socket.on("connect_error", handleConnectError);
@@ -52,7 +58,21 @@ export default function LobbyPage() {
     } catch { setCopied(false); }
   }
 
+  function startGame() {
+    if (!socket.connected || starting) return;
+    setStarting(true);
+    setStartError("");
+    socket.emit("room:start", (result: { success: boolean; message?: string }) => {
+      setStarting(false);
+      if (!result.success) setStartError(result.message || "Could not start the game.");
+    });
+  }
+
   if (!session) return null;
+
+  const isHost = room?.hostPlayerId === session.playerId;
+  const allPlayersConnected = Boolean(room?.players.length && room.players.every(player => player.isConnected));
+  const canStart = Boolean(room && room.players.length >= 2 && allPlayersConnected && socket.connected && room.status === "waiting");
 
   return (
     <main className="lobby-page">
@@ -65,11 +85,12 @@ export default function LobbyPage() {
       <section className="lobby-content">
         <div className="lobby-heading">
           <span className="lobby-eyebrow">GAME LOBBY</span>
-          <h1>Waiting for players<span>.</span></h1>
-          <p>Invite your friends and get ready to build your empire.</p>
+          <h1>{room?.status === "playing" ? "The game is starting" : "Waiting for players"}<span>.</span></h1>
+          <p>{room?.status === "playing" ? "Everyone is in. Get ready to play!" : "Invite your friends and get ready to build your empire."}</p>
         </div>
 
         {connectionError && <div className="lobby-error" role="alert">{connectionError}</div>}
+        {startError && <div className="lobby-error" role="alert">{startError}</div>}
 
         <div className="lobby-room-code">
           <div><span>ROOM CODE</span><strong>{session.roomCode}</strong></div>
@@ -95,7 +116,23 @@ export default function LobbyPage() {
           )}
         </section>
 
-        <div className="lobby-wait-note"><Crown size={17} /><p><strong>You're the host?</strong> The game-start controls will appear here once everyone is connected.</p></div>
+        {room?.status === "playing" ? (
+          <div className="lobby-started"><Crown size={18} /><p><strong>Game started!</strong> The game board will be available in the next development step.</p></div>
+        ) : (
+          <>
+            {isHost ? (
+              <div className="lobby-host-controls">
+                <button className="lobby-start-button" onClick={startGame} disabled={!canStart || starting}>
+                  {starting ? <LoaderCircle size={17} className="lobby-button-spinner" /> : <Play size={17} />}
+                  {starting ? "Starting..." : "Start game"}
+                </button>
+                <p>{!room || room.players.length < 2 ? "At least 2 players are required." : !allPlayersConnected ? "Wait until all players are connected." : !socket.connected ? "Reconnecting to server..." : "All players are ready. Start when you want!"}</p>
+              </div>
+            ) : (
+              <div className="lobby-wait-note"><Crown size={17} /><p><strong>Waiting for the host</strong> The host will start the game when everyone is ready.</p></div>
+            )}
+          </>
+        )}
         <button className="lobby-leave" onClick={() => { socket.disconnect(); sessionStorage.removeItem("monopoly-session"); navigate("/"); }}><DoorOpen size={17} /> Leave room</button>
       </section>
     </main>
