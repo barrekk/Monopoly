@@ -1,0 +1,24 @@
+.room-modal-backdrop{position:fixed;inset:0;z-index:1000;display:grid;place-items:center;padding:20px;background:rgba(3,9,6,.78);backdrop-filter:blur(8px)}
+.room-modal{position:relative;width:min(100%,440px);padding:38px;color:#f5f1e8;background:#17231b;border:1px solid rgba(217,183,110,.24);border-radius:12px;box-shadow:0 28px 90px #0007;animation:room-in .18s ease-out}
+@keyframes room-in{from{opacity:0;transform:translateY(10px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
+.room-modal-close{position:absolute;top:17px;right:17px;display:grid;place-items:center;width:36px;height:36px;color:#a9b0aa;background:transparent;border:1px solid #ffffff1a;border-radius:6px}
+.room-modal-close:hover{color:#f5f1e8;border-color:#d9b76e}
+.room-modal-icon{display:grid;place-items:center;width:48px;height:48px;margin-bottom:22px;color:#d9b76e;background:#d9b76e1a;border:1px solid #d9b7633d;border-radius:10px}
+.room-modal-icon.success{margin-inline:auto;color:#9bc79f;background:#64aa6e1f;border-color:#64aa6e40}
+.room-eyebrow{color:#d9b76e;font-size:10px;font-weight:800;letter-spacing:2.5px}
+.room-modal h2{margin:9px 0 8px;font-family:"Playfair Display",serif;font-size:32px;line-height:1.2}
+.room-modal-description,.room-success>p{margin:0 0 27px;color:#a9b0aa;font-size:13px;line-height:1.7}
+.room-field{display:flex;flex-direction:column;gap:9px;margin-bottom:19px}
+.room-field>span{color:#d5d9d3;font-size:12px;font-weight:600}
+.room-field input,.room-field select{width:100%;height:48px;padding:0 14px;color:#f5f1e8;background:#101912;border:1px solid #35443a;border-radius:6px;outline:none;font:inherit;font-size:13px}
+.room-field input::placeholder{color:#68756b}.room-field input:focus,.room-field select:focus{border-color:#d9b76e;box-shadow:0 0 0 3px #d9b76e1a}
+.room-field select{cursor:pointer}.room-code-input{text-transform:uppercase;letter-spacing:5px;font-weight:800!important}
+.room-error{margin:0 0 16px;padding:11px 12px;color:#ffb4a9;background:#b4372d1f;border:1px solid #dc5a4b40;border-radius:6px;font-size:12px}
+.room-submit{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;min-height:49px;margin-top:7px;color:#101712;background:#d9b76e;border:1px solid #d9b76e;border-radius:6px;font-size:13px;font-weight:800;cursor:pointer}
+.room-submit:hover:not(:disabled){background:#e7c984}.room-submit:disabled{opacity:.65;cursor:wait}
+.room-spinner{animation:room-spin 1s linear infinite}@keyframes room-spin{to{transform:rotate(360deg)}}
+.room-success{text-align:center}.room-success h2{margin-bottom:10px}.room-success>p{margin-bottom:22px}.room-success>p strong{color:#d9b76e}
+.room-code-box{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:22px 0 18px;padding:14px 16px;background:#101912;border:1px dashed #d9b78080;border-radius:7px}
+.room-code-box strong{color:#e7c984;font-size:25px;letter-spacing:6px}.room-code-box button{display:flex;align-items:center;gap:6px;padding:8px 10px;color:#d9b76e;background:#d9b76e1a;border:1px solid #d9b76e33;border-radius:5px;font-size:11px;font-weight:700;cursor:pointer}
+.room-success-meta{display:flex;align-items:center;justify-content:center;gap:8px;margin:18px 0;color:#a9b0aa;font-size:12px}
+@media(max-width:480px){.room-modal{padding:30px 23px}.room-modal h2{font-size:28px}}
