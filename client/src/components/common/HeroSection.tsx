@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { ArrowRight, Play, Users } from "lucide-react";
 import CreateRoomModal from "../room/CreateRoomModal";
 import JoinRoomModal from "../room/JoinRoomModal";
@@ -6,6 +7,8 @@ import "./HeroSection.css";
 
 function HeroSection() {
   const [modal, setModal] = useState<"create" | "join" | null>(null);
+  const navigate = useNavigate();
+  const continueToLobby = () => navigate("/lobby");
   return (
     <>
       <section className="hero">
@@ -25,8 +28,8 @@ function HeroSection() {
         </div>
         <div className="hero-visual" aria-hidden="true"><div className="hero-card"><div className="hero-card-top">MONOPOLY</div><div className="hero-card-center">M</div><div className="hero-card-bottom">TUNISIAN EDITION</div></div></div>
       </section>
-      {modal === "create" && <CreateRoomModal onClose={() => setModal(null)} />}
-      {modal === "join" && <JoinRoomModal onClose={() => setModal(null)} />}
+      {modal === "create" && <CreateRoomModal onClose={() => setModal(null)} onContinue={continueToLobby} />}
+      {modal === "join" && <JoinRoomModal onClose={() => setModal(null)} onContinue={continueToLobby} />}
     </>
   );
 }
