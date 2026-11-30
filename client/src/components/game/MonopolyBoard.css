@@ -1,0 +1,30 @@
+.monopoly-board-shell{width:100%;overflow-x:auto;padding:12px 0 28px}
+.monopoly-board{--board-line:#24382b;position:relative;display:grid;grid-template-columns:repeat(11,minmax(0,1fr));grid-template-rows:repeat(11,minmax(62px,1fr));gap:2px;width:min(100%,900px);min-width:680px;aspect-ratio:1.08;margin:0 auto;padding:8px;background:#d9cda9;border:5px solid #b59c67;box-shadow:0 18px 55px #0008,inset 0 0 0 2px #f3e8c9}
+.monopoly-board:before{content:"";position:absolute;inset:0;background:radial-gradient(circle at center,#e9dfbf 0,#e2d5b1 70%,#d6c69c 100%);pointer-events:none}
+.monopoly-board-center{grid-area:2/2/11/11;z-index:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:15px;margin:7px;padding:25px;color:#1d3828;text-align:center;border:2px solid #9c895f;outline:1px solid #b5a477;outline-offset:5px;background:linear-gradient(145deg,#e9dfbf,#d9cba4)}
+.board-center-kicker{font-size:clamp(7px,.9vw,10px);font-weight:800;letter-spacing:3px;color:#786b4c}
+.board-center-title{font-family:Georgia,serif;font-size:clamp(28px,6vw,66px);font-weight:900;letter-spacing:4px;line-height:1;color:#b52e28;text-shadow:1px 2px #f4e9c8}
+.board-center-rule{width:42%;height:2px;background:#9e8b60}
+.monopoly-board-center p{margin:0;font-family:Georgia,serif;font-size:clamp(9px,1.3vw,14px);font-weight:700;letter-spacing:3px}
+.board-center-decoration{display:flex;align-items:center;gap:22px;color:#a58d59;font-size:clamp(17px,2.4vw,28px)}
+.board-center-note{font-size:8px;font-weight:800;letter-spacing:3px;color:#8a7b57}
+.board-space{position:relative;z-index:2;min-width:0;min-height:0;display:flex;align-items:center;justify-content:flex-start;gap:3px;padding:4px 2px;overflow:hidden;color:#1c2d22;background:#f5efd9;border:1px solid #827d68;text-align:center}
+.board-space-bottom,.board-space-top{flex-direction:column}
+.board-space-top{justify-content:flex-end}
+.board-space-left,.board-space-right{flex-direction:row;justify-content:center}
+.board-space-color{flex:none;background:#777;width:100%;height:18%;border-bottom:1px solid #5d5748}
+.board-space-top .board-space-color{order:3;border-top:1px solid #5d5748;border-bottom:0}
+.board-space-left .board-space-color,.board-space-right .board-space-color{width:18%;height:100%;border:0;border-right:1px solid #5d5748}
+.board-space-right .board-space-color{order:3;border-right:0;border-left:1px solid #5d5748}
+.board-space-symbol{font-size:clamp(9px,1.3vw,16px);line-height:1;color:#4b503e}
+.board-space-name{display:-webkit-box;max-width:100%;overflow:hidden;font-family:Arial,sans-serif;font-size:clamp(6px,.72vw,9px);font-weight:800;line-height:1.12;text-transform:uppercase;overflow-wrap:anywhere;-webkit-line-clamp:3;-webkit-box-orient:vertical}
+.board-space-price{font-size:clamp(6px,.68vw,8px);font-weight:700;color:#746d58}
+.board-space-corner{justify-content:center;background:#e8dfc2}
+.board-space-corner .board-space-name{font-size:clamp(7px,.9vw,11px);line-height:1.2}
+.board-space-corner .board-space-symbol{font-size:clamp(14px,2vw,23px);color:#b13b2f}
+.board-space-chance .board-space-symbol{display:grid;place-items:center;width:22px;height:22px;border:1px solid #b98d42;border-radius:50%;color:#b17826;font-family:Georgia,serif;font-weight:900}
+.board-space-community .board-space-symbol{color:#3c7092}
+.board-space-railroad .board-space-symbol{color:#424d48}
+.board-space-tax .board-space-symbol{color:#b34b3d}
+.board-space-utility .board-space-symbol{color:#8a7135}
+@media(max-width:720px){.monopoly-board{grid-template-rows:repeat(11,minmax(56px,1fr));}.monopoly-board-shell{padding-top:0}}
