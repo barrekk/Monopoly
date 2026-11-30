@@ -81,3 +81,48 @@
 .go-center-subtitle{position:relative;z-index:1;color:#f7e5a7;font-family:Arial,sans-serif;font-size:clamp(7px,.9vw,11px);font-weight:1000;letter-spacing:clamp(2px,.45vw,5px);text-shadow:0 2px 3px #3d5b2c}
 .go-center-star{position:absolute;color:#f7d86e;font-size:clamp(14px,2vw,24px);text-shadow:0 2px 4px #39582e}
 .star-one{top:19%;left:17%}.star-two{right:17%;bottom:18%}
+
+/* Classic Tunisian Monopoly property-card geometry */
+.go-tile{
+  border:2px solid #172018 !important;
+  border-radius:0 !important;
+  background:#e2efb5;
+  box-shadow:none !important;
+  padding:5px 3px;
+  color:#101a12;
+  overflow:hidden;
+}
+.go-tile:before{display:none}
+.go-tile-band{
+  top:0;left:0;right:0;height:22%;
+  border:0;border-bottom:2px solid #172018;
+  box-shadow:none;
+}
+.go-tile-top .go-tile-band{top:auto;bottom:0;border:0;border-top:2px solid #172018}
+.go-tile-icon{font-size:clamp(11px,1.65vw,20px);filter:none}
+.go-tile-name{
+  color:#111a12;
+  font-size:clamp(7px,.78vw,10px);
+  font-weight:800;
+  line-height:1.35;
+  -webkit-line-clamp:4;
+}
+.go-tile-price{color:#172018;font-size:clamp(6px,.66vw,9px);font-weight:800}
+.go-tile-houses{color:#172018}
+.go-tile-start{background:#e2efb5;border-color:#172018;box-shadow:none}
+.go-tile-jail,.go-tile-gotojail{background:#e2efb5;box-shadow:none}
+.go-tile-parking{background:#e2efb5;box-shadow:none}
+.go-tile-chance{background:#e2efb5}
+.go-tile-community{background:#e2efb5}
+.go-tile-station{background:#e2efb5}
+.go-tile-tax{background:#e2efb5}
+.group-brown .go-tile-band{background:#9a5938}
+.group-lightblue .go-tile-band{background:#64b8df}
+.group-pink .go-tile-band{background:#d47cac}
+.group-orange .go-tile-band{background:#ed8b35}
+.group-red .go-tile-band{background:#d9433c}
+.group-yellow .go-tile-band{background:#f0d52e}
+.group-green .go-tile-band{background:#299653}
+.group-blue .go-tile-band{background:#3972c9}
+.go-tile-left .go-tile-icon,.go-tile-right .go-tile-icon{font-size:clamp(10px,1.4vw,17px)}
+.go-tile-left .go-tile-name,.go-tile-right .go-tile-name{font-size:clamp(6px,.68vw,9px)}
