@@ -49,6 +49,12 @@ export default function LobbyPage() {
     };
   }, [navigate, session]);
 
+  useEffect(() => {
+    if (room?.status === "playing") {
+      navigate("/game", { replace: true });
+    }
+  }, [navigate, room?.status]);
+
   async function copyCode() {
     if (!room) return;
     try {
