@@ -1,0 +1,2100 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Soug El Medina</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* Layout: full-screen 3D table, title on top, controls and tile card at the bottom */
+:root{--room:#170e09;--glow:#4c2f1d;--panel:#fffaf0;--ink:#fff1dc;--button-ink:#10304a;--blue:#1767a6;--soft:#d3b99b;color-scheme:dark}
+html,body{height:100%}
+body{margin:0;background:radial-gradient(ellipse at 50% 42%,var(--glow),var(--room) 78%) var(--room);color:var(--ink);font-family:system-ui,sans-serif;overflow:hidden}
+#app{height:100%;min-height:420px;display:flex;flex-direction:column;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:12px;box-sizing:border-box;gap:8px}
+h1{margin:0;font-size:1.35rem}
+header p{margin:2px 0 0;color:var(--soft)}
+#stage{flex:1;min-height:0;position:relative}
+canvas{display:block;width:100%;height:100%;touch-action:none;cursor:default}
+button{font:inherit;font-weight:600;border:2px solid var(--blue);border-radius:8px;padding:9px 16px;background:var(--panel);color:var(--button-ink);cursor:pointer}
+#turn{position:absolute;top:8px;color:#fff;white-space:nowrap;left:0;right:0;z-index:4;margin:0 auto;width:max-content;max-width:100%;font-size:clamp(.68rem,2.5vw,.95rem);font-weight:900;text-shadow:0 2px 4px rgba(0,0,0,.95),0 0 14px rgba(0,0,0,.7);pointer-events:none;animation:turnpulse 1.4s ease-in-out infinite}
+@keyframes turnpulse{0%,100%{transform:scale(1)}50%{transform:scale(1.18)}}
+@media (prefers-reduced-motion:reduce){#turn{animation:none}}
+#dock{position:absolute;left:0;right:0;bottom:8px;z-index:4;display:flex;flex-direction:column;align-items:center;gap:8px;pointer-events:none}
+/* el ktiba fou9 el nard makhfiya (mazelet ma9rouya lel screen reader) */
+#result{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+#roll{pointer-events:auto;width:82px;height:82px;padding:0;display:flex;align-items:center;justify-content:center;border-radius:18px;border:2px solid rgba(255,255,255,.55);background:rgba(255,255,255,.14);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);box-shadow:0 6px 18px rgba(0,0,0,.35);transition:transform .15s,background .15s,opacity .2s}
+#roll:hover:not(:disabled){background:rgba(255,255,255,.26);transform:scale(1.07)}
+#roll:active:not(:disabled){transform:scale(.95)}
+button:disabled{opacity:.55;cursor:default}
+#roll:disabled{opacity:0;pointer-events:none}
+button:focus-visible{outline:3px solid #e0a62b;outline-offset:2px}
+/* deed css:start */
+#deed{position:absolute;inset:0;z-index:5;display:flex;align-items:center;justify-content:center;pointer-events:none;padding:8px;box-sizing:border-box}
+#deed[hidden]{display:none}
+.deedbox{position:relative;pointer-events:auto;width:min(310px,100%);max-height:100%;display:flex;border:5px solid #111;border-radius:12px;background:#fffaf0;box-shadow:0 14px 40px rgba(0,0,0,.55);animation:rise .6s cubic-bezier(.2,.9,.25,1.08)}
+@keyframes rise{from{transform:translateY(70%) scale(.55) rotate(-6deg);opacity:0}to{transform:none;opacity:1}}
+/* el khat el abyedh: yetqalles 3la 7awef el bita9a */
+#deedtimer{position:absolute;inset:-5px;pointer-events:none}
+#deedtimer rect{animation:drain linear forwards}
+@keyframes drain{to{stroke-dashoffset:100}}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.28)}}
+.deed{width:100%;overflow:auto;border-radius:7px;color:#1b1b1b;font-size:15px;line-height:1.35}
+.deed header{padding:14px 12px 16px;text-align:center;border-bottom:2px solid #111}
+.deed small{display:block;font-size:.72em;font-weight:700;letter-spacing:.04em;opacity:.8}
+.deed h2{margin:4px 0 0;font-size:1.45em;line-height:1.25;font-weight:800;text-wrap:balance}
+.deed .price{display:inline-block;margin-top:6px;padding:1px 14px;border-radius:99px;font-weight:700;font-size:.95em;transition:background .25s,color .25s}
+.warn .price{background:#111;color:#ffd600;animation:pulse .75s ease-in-out infinite}
+@media (prefers-reduced-motion:reduce){.deedbox{animation:none}.warn .price{animation:none}}
+.deed dl{margin:0;padding:10px 14px 4px}
+.deed .row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:5px 0}
+.deed .row dt,.deed .row dd{white-space:nowrap}
+.deed .row dt{display:flex;align-items:center;gap:6px;font-weight:600}
+.deed .row dd{margin:0;font-weight:800;font-variant-numeric:tabular-nums;direction:ltr}
+.deed .row.big{font-size:1.06em}
+.deed hr{border:0;border-top:2px solid #111;margin:6px 14px}
+.deed .foot{padding:0 14px 6px}
+.deed .foot .row{font-size:.93em}
+.deed .note{padding:0 14px 8px;font-size:.8em;opacity:.75}
+.deed .acts{display:flex;gap:10px;justify-content:center;padding:6px 14px 14px}
+.deed .acts button{flex:1;max-width:130px;padding:8px 10px;color:#fff;border-color:#111}
+.deed .buy{background:#1f8a3b}
+.deed .skip{background:#c0392b}
+.deed .buy:disabled{background:#7a7a7a;cursor:not-allowed}
+.deed .poor{padding:0 14px;text-align:center;color:#b3261e;font-weight:700;font-size:.9em}
+#luckbar{position:absolute;left:0;right:0;bottom:calc(18px + env(safe-area-inset-bottom,0px));display:flex;justify-content:center;pointer-events:none}
+#luckbar[hidden]{display:none}
+#luckbar button{pointer-events:auto;background:#f7c415;color:#10304a;border-color:#10304a;padding:10px 38px;font-size:1.05rem;box-shadow:0 6px 18px rgba(0,0,0,.45)}
+/* purse css:start */
+#purse{position:absolute;top:8px;left:8px;z-index:5;pointer-events:none;padding:0;text-shadow:0 2px 4px rgba(0,0,0,.9),0 0 12px rgba(0,0,0,.65);max-width:calc(100% - 16px);box-sizing:border-box}
+#purse .me b{display:block;font-size:clamp(1.5rem,6.4vw,2.6rem);font-weight:800;line-height:1.1;direction:ltr;text-align:left;font-variant-numeric:tabular-nums}
+#purse ul{margin:6px 0 0;padding:0;list-style:none;font-size:1rem}
+#purse li{font-weight:700;direction:ltr;text-align:left;line-height:1.35;font-variant-numeric:tabular-nums}
+#purse .nm{margin-inline-end:.1em}
+#purse .cur{font-size:.62em;margin-inline-start:.22em;opacity:.9;font-weight:800}
+/* el ra9m el kbir fi west el chacha kif tarba7 wala tkhsar */
+#moneypop{position:absolute;inset:0;z-index:6;display:flex;align-items:center;justify-content:center;pointer-events:none}
+#moneypop span{font-size:clamp(2.8rem,13vw,5.6rem);font-weight:900;direction:ltr;white-space:nowrap;text-shadow:0 3px 6px rgba(0,0,0,.85),0 0 22px rgba(0,0,0,.6);animation:moneypop 2s ease-out forwards}
+#moneypop i{font-style:normal;font-size:.7em;margin-inline-start:.12em}
+#moneypop .gain{color:#3ddc6a}
+#moneypop .loss{color:#ff4d4d}
+@keyframes moneypop{0%{transform:scale(.45);opacity:0}14%{transform:scale(1.12);opacity:1}24%{transform:scale(1)}78%{opacity:1}100%{transform:translateY(-26px) scale(1);opacity:0}}
+@keyframes moneyfade{0%{opacity:0}14%,78%{opacity:1}100%{opacity:0}}
+@media (prefers-reduced-motion:reduce){#moneypop span{animation-name:moneyfade}}
+/* purse css:end */
+
+#myprops{position:absolute;top:8px;right:0;z-index:5;display:flex;flex-direction:column;gap:6px;max-height:calc(100% - 112px);overflow-y:auto;padding:2px;pointer-events:auto;scrollbar-width:none}
+#myprops:empty{display:none}
+.minicard{flex:none;width:clamp(112px,32vw,176px);box-sizing:border-box;padding:7px 8px;border-radius:10px;border:1px solid color-mix(in srgb,var(--c) 65%,#fff 35%);border-inline-start:5px solid var(--c);background:linear-gradient(135deg,color-mix(in srgb,var(--c) 48%,transparent),color-mix(in srgb,var(--c) 14%,rgba(15,9,5,.45)));-webkit-backdrop-filter:blur(7px);backdrop-filter:blur(7px);color:#fff;font-size:12px;font-weight:700;line-height:1.3;text-align:start;text-shadow:0 1px 3px rgba(0,0,0,.85);box-shadow:0 4px 12px rgba(0,0,0,.28);cursor:pointer;transition:transform .15s,filter .15s;user-select:none}
+.minicard .line{display:flex;align-items:center;justify-content:space-between;gap:5px}
+.minicard.newgroup{margin-top:6px}
+.minicard.jailcard{--c:#8d99a8;cursor:default}
+.minicard .cuffs{flex:none}
+.minicard:hover{transform:translateX(-4px);filter:brightness(1.15)}
+.minicard:focus-visible{outline:2px solid #fff;outline-offset:1px}
+.minicard .houses{flex:none;display:flex;gap:1px;direction:ltr}
+.minicard .houses svg{width:12px;height:12px}
+.minicard .houses svg[width="30"]{width:24px;height:16px}
+.minicard.mortgaged{border-style:dashed;border-color:#ffd23f;border-inline-start-style:solid}
+.minicard .tag{display:inline-block;margin-top:4px;padding:0 7px;border-radius:99px;background:#ffd23f;color:#3d2a00;font-size:10px;text-shadow:none}
+.deed .acts .house{background:#1f8a3b}
+.deed .acts .mortgage{background:#d97706}
+.deed .acts .unmortgage{background:#1767a6}
+.deed .acts .close{background:#555}
+.deed-x{position:absolute;top:8px;right:8px;width:28px;height:28px;padding:0;border-radius:50%;border:2px solid #111;background:#fffaf0;color:#111;font-size:16px;font-weight:900;line-height:1;display:flex;align-items:center;justify-content:center;cursor:pointer;z-index:2;box-shadow:0 2px 5px rgba(0,0,0,.3)}
+.deed-x:hover{background:#f0e6d2}
+#deed.manage-open{pointer-events:auto;background:rgba(0,0,0,.25)}
+/* mazad */
+#auctionbtn{position:absolute;right:0;bottom:28px;z-index:4;width:41px;height:41px;display:flex;align-items:center;justify-content:center;padding:0;border-radius:10px;border:2px solid rgba(255,255,255,.55);background:rgba(255,255,255,.14);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);box-shadow:0 6px 18px rgba(0,0,0,.35);transition:transform .15s,background .15s,opacity .2s}
+#auctionbtn:hover:not(:disabled){background:rgba(255,255,255,.26);transform:scale(1.07)}
+#auctionbtn:disabled{opacity:0;pointer-events:none}
+.veil{position:absolute;inset:0;z-index:8;display:flex;align-items:center;justify-content:center;padding:8px;box-sizing:border-box;background:rgba(0,0,0,.45)}
+.veil[hidden],#lot[hidden]{display:none}
+.sellbox{position:relative;width:min(420px,100%);max-height:100%;overflow:auto;box-sizing:border-box;padding:18px 14px 14px;border-radius:16px;border:1px solid rgba(255,255,255,.3);background:rgba(30,18,10,.9);box-shadow:0 14px 40px rgba(0,0,0,.55);text-align:center}
+.sellbox h3{margin:0 36px 12px;font-size:1.1rem;color:#fff}
+.sellbox .who{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-bottom:12px}
+.sellbox .who button{padding:6px 14px;border-radius:99px;border:2px solid var(--p);background:transparent;color:#fff}
+.sellbox .who button[aria-pressed="true"]{background:var(--p);border-color:#fff}
+.sellgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:8px}
+.sellgrid .minicard,.sellbox .picked .minicard{width:auto;min-height:54px;font-family:inherit;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:3px;padding:8px;border-radius:10px;color:#fff}
+.sellgrid .minicard:disabled{opacity:.45;cursor:not-allowed;transform:none;filter:grayscale(.5)}
+.minicard .why{font-size:10px;color:#ffe9a8}
+.sellbox label{display:block;margin:14px 0 6px;color:#fff;font-weight:700}
+.sellbox input{width:100%;box-sizing:border-box;padding:10px;border-radius:10px;border:2px solid #e0a62b;background:#fffaf0;color:#111;font:800 1.4rem system-ui,sans-serif;text-align:center;direction:ltr}
+.sellbox .err{min-height:1.2em;margin:6px 0;color:#ff9a92;font-weight:700;font-size:.9rem}
+.sellbox .acts{display:flex;gap:10px;justify-content:center}
+.sellbox .acts button{flex:1;max-width:140px;color:#fff;border-color:#111;background:#555}
+.sellbox .acts .ok{background:#1f8a3b}
+#lot{position:absolute;left:8px;z-index:5}
+#lot .minicard{position:relative;display:block;font-family:inherit;color:#fff;border-radius:10px}
+#lot .minicard small{display:block;font-size:10px;color:#ffe9a8}
+#lot .bidnow{display:block;margin-top:3px;font-size:15px;font-weight:900;direction:ltr}
+.timer{position:absolute;inset:-2px;pointer-events:none}
+.timer svg{display:block;overflow:visible}
+.timer rect{animation:drain linear forwards}
+.warn .bidnow{color:#ffd600;animation:pulse .75s ease-in-out infinite}
+#auction .deedbox{flex-direction:column}
+#auction .deedbox.still{animation:none}
+#auction .deed{flex:1;min-height:0}
+#auction .bid{flex:none;max-height:55%;overflow:auto;border-top:3px solid #111;border-radius:0 0 7px 7px;padding:8px 12px 10px;background:#10304a;color:#fff;text-align:center}
+#auction .bid .bidnow{display:block;font-size:1.7rem;font-weight:900;direction:ltr}
+#auction .bid .who{font-size:.85rem;opacity:.9}
+#auction .bidrow{display:flex;gap:8px;align-items:center;justify-content:center;margin-top:8px}
+#auction .bidrow b{min-width:62px;font-size:.85rem}
+#auction .bidrow button{flex:1;max-width:100px;background:#f7c415;border-color:#111;color:#10304a;font-weight:900;direction:ltr}
+#auction .cancel{margin-top:8px;padding:5px 12px;font-size:.85rem;background:#555;color:#fff;border-color:#111}
+@media (prefers-reduced-motion:reduce){.warn .bidnow{animation:none}}
+/* rasid salb w nihayet el lo3ba */
+#debt{position:absolute;left:8px;bottom:8px;z-index:6;display:flex;flex-direction:column;gap:6px;max-width:calc(50% - 56px);pointer-events:none}
+#debt[hidden]{display:none}
+.warnbox{display:flex;flex-direction:column;gap:1px;padding:7px 9px;border-radius:10px;border:2px solid #ff4d4d;background:rgba(80,8,8,.82);color:#fff;font-size:clamp(.65rem,2.8vw,.82rem);font-weight:700;box-shadow:0 4px 14px rgba(0,0,0,.4)}
+#over{z-index:20}
+#over .cup{font-size:3.2rem}
+#over h3{margin:6px 0;font-size:1.6rem}
+#over p{color:#fff;margin:0 0 14px}
+.sellbox .who button:disabled{opacity:.45;cursor:not-allowed}
+/* deed css:end */
+</style>
+<div id="app">
+<div id="stage">
+<div id="turn" dir="rtl" aria-live="polite"></div>
+<div id="dock">
+<span id="result" dir="rtl" aria-live="polite"></span>
+<button id="roll" type="button" aria-label="ارمي النرد" title="ارمي النرد"><svg width="54" height="54" viewBox="0 0 54 54" aria-hidden="true"><g transform="rotate(-10 27 27)"><rect x="7" y="7" width="40" height="40" rx="10" fill="#fffdf8" stroke="#10304a" stroke-width="2.5"/><g fill="#10304a"><circle cx="17" cy="17" r="4"/><circle cx="37" cy="17" r="4"/><circle cx="17" cy="37" r="4"/><circle cx="37" cy="37" r="4"/></g><circle cx="27" cy="27" r="4.5" fill="#d01f26"/></g></svg></button>
+</div>
+<div id="purse" dir="rtl" aria-live="polite"></div>
+<div id="myprops" dir="rtl"></div>
+<div id="moneypop" aria-hidden="true"></div>
+<div id="deed" hidden></div>
+<button id="auctionbtn" type="button" aria-label="المزاد" title="المزاد"><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><g stroke="#10304a" stroke-width="1.2" stroke-linejoin="round"><g transform="rotate(45 13 10)" fill="#fffdf8"><rect x="11.4" y="9" width="3.2" height="15" rx="1.5"/><rect x="6" y="3.5" width="14" height="7.5" rx="1.5"/><rect x="4" y="2.5" width="3" height="9.5" rx="1.2" fill="#f7c415"/><rect x="19" y="2.5" width="3" height="9.5" rx="1.2" fill="#f7c415"/></g><rect x="2" y="21.5" width="11" height="3" rx="1" fill="#f7c415"/></g></svg></button>
+<div id="lot" dir="rtl" hidden></div>
+<div id="sell" class="veil" dir="rtl" hidden></div>
+<div id="auction" class="veil" hidden></div>
+<div id="debt" dir="rtl" role="alert" hidden></div>
+<div id="over" class="veil" dir="rtl" hidden></div>
+<div id="luckbar" hidden><button type="button" id="luckok">موافق</button></div>
+</div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/three@0.158.0/build/three.min.js"></script>
+<script>
+(function(){
+const $=id=>document.getElementById(id);
+function fail(m){const n=document.createElement("p");n.textContent="العرض ثلاثي الأبعاد ما خدمش. "+m;n.dir="rtl";$("stage").appendChild(n);$("roll").disabled=true;}
+if(!window.THREE)return fail("المكتبة ما تحمّلتش. ثبّت في الكونكسيون وعاود حلّ الصفحة.");
+let renderer;
+try{renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});}catch(e){return fail("المتصفّح متاعك ما يخدّمش WebGL.");}
+
+/* 40 cases. s: blasa [esm, soum], khassin: [esm, ktiba, icône] */
+const COL=["#8d5a3b","#4bb3b0","#d96c8a","#7a9a3a","#e0a62b","#c8553d","#6c5aa7","#1d4e89"];
+const G=n=>({name:n,station:true,price:"20.000"});
+/* ardh bel chkal el jdid: band lel bni (25%), ba3d el esm w el soum */
+const A=(n,price,band)=>({name:n,price:price,band:band});
+const P=(n,p,g)=>({name:n,price:p,group:g});
+const S=(n,sub,icon)=>({name:n,sub:sub,icon:icon});
+const T=[
+S("BDAYA","Fout w 5oudh","➜"),A("شارع 9 أفريل","7.500","#7b3fa0"),{name:"الصندوق البلدي",chest:true},A("شارع الحرية","9.000","#7b3fa0"),{name:"ضريبة على الأملاك",tax:true,price:"5.000"},
+G("محطة تونس"),A("شارع الجمهورية","14.000",COL[1]),{name:"الحظ",luck:true},A("نهج عنابة","15.000",COL[1]),A("شارع باريس","14.500",COL[1]),
+{name:"السجن",jail:true},
+A("شارع البيئة","17.000","#d93829"),{name:"الشركة التونسية للكهرباء والغاز",utility:true,price:"25.000"},A("شارع علي البلهوان","20.000","#d93829"),A("نهج المنجي سليم","18.000","#d93829"),G("محطة برشلونة"),A("شارع باب منارة","20.000","#f28c18"),{name:"الصندوق البلدي",chest:true},A("شارع قرطاج","22.000","#f28c18"),A("شارع الهادي شاكر","20.000","#f28c18"),
+{name:"موقف مجاني",parking:true},
+A("شارع يوغرطة","22.000","#2e9e4f"),{name:"الحظ",luck:true},A("باب سويقة","22.000","#2e9e4f"),A("باب الجديد","22.000","#2e9e4f"),G("محطة سوسة"),A("شارع باب بنات","24.000","#f7d117"),A("شارع الحبيب ثامر","26.000","#f7d117"),{name:"الشركة التونسية لتوزيع المياه",water:true,price:"25.000"},A("ساحة برشلونة","25.000","#f7d117"),
+{name:"اذهب إلى السجن",gojail:true},
+A("فلسطين","28.000","#a6e36f"),A("نهج إسبانيا","30.000","#a6e36f"),{name:"الصندوق البلدي",chest:true},A("الحلفاوين","28.000","#a6e36f"),
+G("محطة صفاقس"),{name:"الحظ",luck:true},A("شارع فرحات حشاد","35.000","#1f5fbf"),{name:"أداء على البذخ",ring:true,price:"10.000"},A("شارع محمد الخامس","40.000","#1f5fbf")];
+
+const SIZE=12.2,C=1.6,PX=2048/SIZE;
+function place(i){
+ const k=i%10,side=Math.floor(i/10);
+ const far=SIZE-C/2,near=C/2,along=C+k-0.5;
+ if(side===0)return{x:k?SIZE-along:far,y:far,r:0};
+ if(side===1)return{x:near,y:k?SIZE-along:far,r:Math.PI/2};
+ if(side===2)return{x:k?along:near,y:near,r:Math.PI};
+ return{x:far,y:k?along:near,r:-Math.PI/2};
+}
+function tex(w,h,draw){
+ const c=document.createElement("canvas");c.width=w;c.height=h;draw(c.getContext("2d"));
+ const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=renderer.capabilities.getMaxAnisotropy();return t;
+}
+function roundRect(g,x,y,w,h,r){
+ g.beginPath();
+ g.moveTo(x+r,y);
+ g.lineTo(x+w-r,y);g.quadraticCurveTo(x+w,y,x+w,y+r);
+ g.lineTo(x+w,y+h-r);g.quadraticCurveTo(x+w,y+h,x+w-r,y+h);
+ g.lineTo(x+r,y+h);g.quadraticCurveTo(x,y+h,x,y+h-r);
+ g.lineTo(x,y+r);g.quadraticCurveTo(x,y,x+r,y);
+ g.closePath();
+}
+function drawJailIcon2D(g,cx,cy,s){
+ g.save();
+ g.translate(cx,cy);
+ g.scale(s,s);
+
+ // 5 9odhban 3amoudiya b deghradé 3asri w jamil
+ [-54,-27,0,27,54].forEach(bx=>{
+  const grad=g.createLinearGradient(bx-6,0,bx+6,0);
+  grad.addColorStop(0,"#98a4b3");
+  grad.addColorStop(0.35,"#f4f7fa");
+  grad.addColorStop(0.7,"#bcc6d4");
+  grad.addColorStop(1,"#7a8696");
+  g.fillStyle=grad;
+  g.fillRect(bx-5.5,-52,11,104);
+  g.strokeStyle="#4d5766";
+  g.lineWidth=1.5;
+  g.strokeRect(bx-5.5,-52,11,104);
+ });
+
+ // el 3awaredh el zar9a el fou9aniya w el soufliya b chakl 2D vectoriel nadhif
+ const drawBar=(y,h,w)=>{
+  const bg=g.createLinearGradient(0,y,0,y+h);
+  bg.addColorStop(0,"#3b82f6");
+  bg.addColorStop(1,"#1d4ed8");
+  g.fillStyle=bg;
+  roundRect(g,-w/2,y,w,h,4);
+  g.fill();
+  g.strokeStyle="#1e3a8a";
+  g.lineWidth=2;
+  g.stroke();
+ };
+ drawBar(-58,10,132);
+ drawBar(-68,12,144);
+ drawBar(48,10,132);
+ drawBar(56,12,144);
+
+ // el idin el 2D chadda el 9odhban (-27 w +27) + menottat safra
+ [-1,1].forEach(side=>{
+  const hx=side*27;
+  g.save();
+  g.translate(hx,2);
+
+  // el menotta (bracelet) el safra 3al jenb
+  g.fillStyle="#f59e0b";
+  g.strokeStyle="#b45309";
+  g.lineWidth=2;
+  g.beginPath();
+  g.ellipse(side*22,4,13,18,side*0.25,0,Math.PI*2);
+  g.fill();g.stroke();
+
+  // el kaff men wra
+  g.fillStyle="#f1c29b";
+  g.strokeStyle="#9c6b43";
+  g.lineWidth=2;
+  roundRect(g,side*2-11,-17,22,34,9);
+  g.fill();g.stroke();
+
+  // el ibham (pouce) men fou9
+  roundRect(g,-9,-23,18,10,5);
+  g.fill();g.stroke();
+
+  // 4 swabe3 malfoufa 3al 9adhib men 9oddem
+  [-12,-4,4,12].forEach((fy,idx)=>{
+   const fw=idx===0||idx===3?19:22;
+   roundRect(g,-fw/2,fy-3.8,fw,7.6,3.8);
+   g.fill();g.stroke();
+  });
+  g.restore();
+ });
+
+ g.restore();
+}
+/* karhba 2D men el jnab */
+function drawCar2D(g,cx,cy){
+ g.save();g.translate(cx,cy);
+ g.strokeStyle="#0f344c";g.lineWidth=4;g.lineJoin="round";
+ /* el jism */
+ g.fillStyle="#1d6fb8";
+ g.beginPath();
+ g.moveTo(-72,22);g.lineTo(-72,0);g.quadraticCurveTo(-70,-9,-56,-11);
+ g.lineTo(-38,-14);g.lineTo(-22,-40);g.lineTo(26,-40);g.lineTo(46,-14);
+ g.quadraticCurveTo(72,-10,73,4);g.lineTo(73,22);g.closePath();
+ g.fill();g.stroke();
+ /* el blar */
+ g.fillStyle="#d6f0fb";
+ [[[-30,-15],[-18,-34],[-2,-34],[-2,-15]],[[6,-15],[6,-34],[23,-34],[37,-15]]].forEach(q=>{
+  g.beginPath();q.forEach((a,n)=>n?g.lineTo(a[0],a[1]):g.moveTo(a[0],a[1]));g.closePath();g.fill();g.stroke();
+ });
+ /* el dhwaw */
+ g.fillStyle="#ffd43b";g.fillRect(62,0,10,9);
+ g.fillStyle="#d01f26";g.fillRect(-72,2,7,10);
+ /* el 3ajalet */
+ [-42,43].forEach(x=>{
+  g.fillStyle="#1c1f24";g.beginPath();g.arc(x,22,17,0,Math.PI*2);g.fill();
+  g.fillStyle="#cfd6de";g.beginPath();g.arc(x,22,7,0,Math.PI*2);g.fill();
+ });
+ g.restore();
+}
+/* sabbala (robinet) 2D m3a 9atret ma */
+function drawTap2D(g,cx,cy){
+ g.save();g.translate(cx,cy);
+ g.lineJoin="round";g.lineCap="round";g.strokeStyle="#0f344c";g.lineWidth=4;
+ const metal=g.createLinearGradient(0,-30,0,16);
+ metal.addColorStop(0,"#eef3f7");metal.addColorStop(.55,"#b9c6d2");metal.addColorStop(1,"#7f8f9e");
+ g.fillStyle=metal;
+ const part=(x,y,w,h,r)=>{roundRect(g,x,y,w,h,r);g.fill();g.stroke();};
+ /* el 7it, el masoura, el rass w el yed */
+ part(-58,-16,12,42,4);
+ part(-48,-6,60,22,5);
+ g.beginPath();
+ g.moveTo(6,-8);g.lineTo(26,-8);g.quadraticCurveTo(48,-6,48,18);g.lineTo(48,24);g.lineTo(26,24);g.lineTo(26,18);g.quadraticCurveTo(26,16,20,16);g.lineTo(6,16);g.closePath();
+ g.fill();g.stroke();
+ part(23,23,28,9,3);
+ part(-12,-24,14,19,3);
+ g.fillStyle="#1d6fb8";part(-34,-37,58,14,7);
+ /* 9atret el ma */
+ const drop=(x,y,k)=>{
+  g.fillStyle="#38a8e8";g.lineWidth=3;g.beginPath();
+  g.moveTo(x,y-14*k);g.bezierCurveTo(x+3*k,y-6*k,x+10*k,y-1*k,x+10*k,y+5*k);
+  g.arc(x,y+5*k,10*k,0,Math.PI);g.bezierCurveTo(x-10*k,y-1*k,x-3*k,y-6*k,x,y-14*k);
+  g.fill();g.stroke();
+ };
+ drop(37,49,.9);
+ g.restore();
+}
+/* dhaw mta3 el police 2D */
+function drawSiren2D(g,cx,cy){
+ g.save();g.translate(cx,cy);
+ g.lineCap="round";g.lineJoin="round";
+ /* ach3a3 */
+ g.strokeStyle="#f59f00";g.lineWidth=7;
+ [-160,-125,-90,-55,-20].forEach(d=>{
+  const a=d*Math.PI/180;g.beginPath();g.moveTo(Math.cos(a)*50,Math.sin(a)*50);g.lineTo(Math.cos(a)*66,Math.sin(a)*66);g.stroke();
+ });
+ g.strokeStyle="#0f344c";g.lineWidth=4;
+ g.fillStyle="#e02b2b";
+ g.beginPath();g.moveTo(-34,26);g.lineTo(-34,-4);g.arc(0,-4,34,Math.PI,0);g.lineTo(34,26);g.closePath();g.fill();g.stroke();
+ g.fillStyle="#ffffff";g.beginPath();g.ellipse(-15,-14,6,12,.6,0,Math.PI*2);g.fill();
+ g.fillStyle="#334e68";roundRect(g,-48,24,96,22,7);g.fill();g.stroke();
+ g.restore();
+}
+/* khatem dhhab b almasa 2D */
+function drawRing2D(g,cx,cy){
+ g.save();g.translate(cx,cy);g.lineJoin="round";g.lineCap="round";
+ const gold=g.createLinearGradient(-40,-10,40,60);
+ gold.addColorStop(0,"#ffe58a");gold.addColorStop(.45,"#e8b320");gold.addColorStop(.7,"#fff0b0");gold.addColorStop(1,"#b07c08");
+ /* el 7al9a */
+ g.beginPath();g.arc(0,24,38,0,Math.PI*2);g.arc(0,24,25,0,Math.PI*2,true);
+ g.fillStyle=gold;g.fill();
+ g.strokeStyle="#7a5400";g.lineWidth=3;
+ [38,25].forEach(r=>{g.beginPath();g.arc(0,24,r,0,Math.PI*2);g.stroke();});
+ /* el blasa mta3 el almasa */
+ g.fillStyle=gold;g.beginPath();g.moveTo(-16,-20);g.lineTo(16,-20);g.lineTo(9,-9);g.lineTo(-9,-9);g.closePath();g.fill();g.stroke();
+ /* el almasa */
+ g.strokeStyle="#0f5a7a";g.lineWidth=3;
+ g.fillStyle="#bdeeff";g.beginPath();g.moveTo(-16,-52);g.lineTo(16,-52);g.lineTo(30,-39);g.lineTo(0,-16);g.lineTo(-30,-39);g.closePath();g.fill();g.stroke();
+ g.fillStyle="#6fd0f2";g.beginPath();g.moveTo(-12,-39);g.lineTo(12,-39);g.lineTo(0,-16);g.closePath();g.fill();
+ g.lineWidth=2;g.beginPath();g.moveTo(-30,-39);g.lineTo(30,-39);g.moveTo(-16,-52);g.lineTo(-12,-39);g.lineTo(0,-52);g.lineTo(12,-39);g.lineTo(16,-52);g.moveTo(-12,-39);g.lineTo(0,-16);g.lineTo(12,-39);g.stroke();
+ /* lam3a */
+ g.strokeStyle="#f59f00";g.lineWidth=4;
+ [[-40,-52,-48,-58],[40,-52,48,-58],[0,-62,0,-70]].forEach(a=>{g.beginPath();g.moveTo(a[0],a[1]);g.lineTo(a[2],a[3]);g.stroke();});
+ g.restore();
+}
+const boardTex=tex(2048,2048,g=>{
+ g.fillStyle="#f7f1e3";g.fillRect(0,0,2048,2048);
+ const inner=C*PX,len=2048-2*inner;
+ /* el wost: ardh khadhra fergha */
+ g.fillStyle="#7e8c3c";g.fillRect(inner,inner,len,len);
+ {
+  let k=11;const rnd=()=>{k=(k*16807)%2147483647;return k/2147483647;};
+  g.save();g.beginPath();g.rect(inner,inner,len,len);g.clip();
+  /* tfawet khfif fel loun, kif el ardh el 7a9i9iya */
+  for(let i=0;i<70;i++){
+   const x=inner+rnd()*len,y=inner+rnd()*len,r=60+rnd()*160,c=["#93973f","#6d7c33","#8a8442"][i%3];
+   const gr=g.createRadialGradient(x,y,0,x,y,r);gr.addColorStop(0,c+"55");gr.addColorStop(1,c+"00");
+   g.fillStyle=gr;g.fillRect(x-r,y-r,r*2,r*2);
+  }
+  for(let i=0;i<5000;i++){g.fillStyle=i%2?"rgba(60,66,24,.2)":"rgba(190,186,110,.18)";g.fillRect(inner+rnd()*len,inner+rnd()*len,2+rnd()*2,2+rnd()*2);}
+  g.restore();
+ }
+ g.textAlign="center";g.textBaseline="middle";
+ /* kelma twila: nsaghrou el 5at blaset ma tet3asser bel 3ardh */
+ const write=g.fillText.bind(g);
+ g.fillText=(text,x,y,max)=>{
+  if(max===undefined)return write(text,x,y);
+  const font=g.font;
+  let size=Number(font.match(/(\d+(?:\.\d+)?)px/)[1]);
+  while(size>18&&g.measureText(text).width>max){size--;g.font=font.replace(/\d+(?:\.\d+)?px/,size+"px");}
+  write(text,x,y,max);g.font=font;
+ };
+ T.forEach((t,i)=>{
+  const p=place(i),corner=i%10===0,w=(corner?C:1)*PX,h=C*PX;
+  g.save();g.translate(p.x*PX,p.y*PX);g.rotate(p.r);
+  g.fillStyle=t.parking?"#f8b4ac":(t.jail||t.gojail)?"#fbd5a8":(corner?"#d7eaf5":"#fffdf8");
+  g.fillRect(-w/2,-h/2,w,h);
+  g.strokeStyle="#141414";g.lineWidth=4;g.strokeRect(-w/2,-h/2,w,h);
+  const fit=w-18;g.fillStyle="#10304a";
+  if(i===0){
+   /* mouraba3 el bideya: ktiba, GO kbira w sahm a7mer fi itijah el mchi */
+   const RED="#d01f26";
+   g.direction="rtl";g.fillStyle="#10304a";
+   const ar='px "Noto Naskh Arabic","Geeza Pro",Tahoma,Arial,sans-serif';
+   g.font="700 30"+ar;g.fillText("تحصل على 20.000",0,-100,fit);g.fillText("في كل مرة تمر من هنا",0,-60,fit);
+   g.direction="ltr";g.fillStyle=RED;g.font="900 112px system-ui,sans-serif";g.fillText("GO",0,20,fit);
+   g.beginPath();
+   [[-108,94],[-58,60],[-58,80],[108,80],[108,108],[-58,108],[-58,128]].forEach((a,n)=>n?g.lineTo(a[0],a[1]):g.moveTo(a[0],a[1]));
+   g.closePath();g.fill();
+   g.restore();return;
+  }
+  if(t.band){
+   const bh=h*.25;
+   g.fillStyle=t.band;g.fillRect(-w/2,-h/2,w,bh);
+   g.beginPath();g.moveTo(-w/2,-h/2+bh);g.lineTo(w/2,-h/2+bh);g.stroke();
+   g.strokeRect(-w/2,-h/2,w,h);
+   g.direction="rtl";g.fillStyle="#10304a";
+   g.font='700 44px "Noto Naskh Arabic","Geeza Pro",Tahoma,Arial,sans-serif';
+   const cut=t.name.indexOf(" ");
+   if(cut<0){g.fillText(t.name,0,4,fit);}else{
+   const first=t.name.slice(0,cut),rest=t.name.slice(cut+1);
+   /* esm twil: 3 stoura blaset ma yet3asser */
+   if(rest.includes(" ")&&g.measureText(rest).width>fit){const big=g.font;g.font=big.replace("44px","40px");[first,...rest.split(" ")].forEach((l,n)=>g.fillText(l,0,-30+n*42,fit));g.font=big;}
+   else{g.fillText(first,0,-26,fit);g.fillText(rest,0,32,fit);}
+   }
+   g.direction="ltr";g.font="700 36px system-ui,sans-serif";g.fillText(t.price,0,h/2-30,fit);
+   g.restore();return;
+  }
+  if(t.chest){
+   /* el blasa el fou9aniya mta3 el sondou9 3D */
+   g.direction="rtl";g.fillStyle="#10304a";
+   g.font='700 44px "Noto Naskh Arabic","Geeza Pro",Tahoma,Arial,sans-serif';
+   g.fillText("الصندوق",0,24,fit);g.fillText("البلدي",0,82,fit);
+   g.restore();return;
+  }
+  if(t.tax){
+   /* el blasa el fou9aniya mta3 rezmet el flous 3D */
+   g.direction="rtl";g.fillStyle="#10304a";
+   g.font='700 40px "Noto Naskh Arabic","Geeza Pro",Tahoma,Arial,sans-serif';
+   g.fillText("ضريبة على",0,0,fit);g.fillText("الأملاك",0,52,fit);
+   g.direction="ltr";g.font="700 36px system-ui,sans-serif";g.fillText(t.price,0,h/2-30,fit);
+   g.restore();return;
+  }
+  if(t.ring){
+   g.direction="rtl";g.fillStyle="#10304a";
+   g.font='700 36px "Noto Naskh Arabic","Geeza Pro",Tahoma,Arial,sans-serif';
+   g.fillText("أداء على",0,-104,fit);g.fillText("البذخ",0,-64,fit);
+   g.save();g.translate(0,26);g.scale(.84,.84);drawRing2D(g,0,0);g.restore();
+   g.direction="ltr";g.font="700 36px system-ui,sans-serif";g.fillText(t.price,0,h/2-30,fit);
+   g.restore();return;
+  }
+  if(t.water){
+   g.direction="rtl";g.fillStyle="#10304a";
+   g.font='700 27px "Noto Naskh Arabic","Geeza Pro",Tahoma,Arial,sans-serif';
+   ["الشركة التونسية","لتوزيع","المياه"].forEach((l,n)=>g.fillText(l,0,-108+n*32,fit));
+   drawTap2D(g,2,18);
+   g.direction="ltr";g.font="700 36px system-ui,sans-serif";g.fillText(t.price,0,h/2-30,fit);
+   g.restore();return;
+  }
+  if(t.utility){
+   /* el jomla nazla chwya, el mesbe7 2D mta3 el soura fel wost, w el soum melouta */
+   g.direction="rtl";g.fillStyle="#10304a";
+   const ar='px "Noto Naskh Arabic","Geeza Pro",Tahoma,Arial,sans-serif';
+   g.font="700 27"+ar;["الشركة التونسية","للكهرباء","والغاز"].forEach((l,n)=>g.fillText(l,0,-108+n*32,fit));
+   g.save();
+   g.translate(0,32);
+   g.scale(.94,.94);
+
+   // el ach3a3 el safra el sghira dawr el mesbe7
+   g.fillStyle="#fbbf24";
+   for(let a=0;a<16;a++){
+    const ang=a*Math.PI/8;
+    g.save();
+    g.rotate(ang);
+    roundRect(g,-2.6,-58,5.2,9,2.6);
+    g.fill();
+    g.restore();
+   }
+
+   // el 9a3da (culot) el zar9a gham9a b 5tout
+   const baseGrad=g.createLinearGradient(0,22,0,46);
+   baseGrad.addColorStop(0,"#334e68");
+   baseGrad.addColorStop(1,"#102a43");
+   g.fillStyle=baseGrad;
+   g.strokeStyle="#0b2033";
+   g.lineWidth=3.5;
+   roundRect(g,-15,22,30,18,6);
+   g.fill();g.stroke();
+   roundRect(g,-11,36,22,9,5);
+   g.fill();g.stroke();
+
+   g.strokeStyle="#627d98";
+   g.lineWidth=2;
+   g.beginPath();
+   g.moveTo(-13,28);g.lineTo(13,26);
+   g.moveTo(-13,33);g.lineTo(13,31);
+   g.stroke();
+
+   // jism el mesbe7 (ampoule) b deghradé asfer/borto9ali w contour azra9 gham9
+   const bulbGrad=g.createRadialGradient(-8,-12,4,0,-2,34);
+   bulbGrad.addColorStop(0,"#fff59d");
+   bulbGrad.addColorStop(0.55,"#ffd43b");
+   bulbGrad.addColorStop(1,"#f59f00");
+   g.fillStyle=bulbGrad;
+   g.strokeStyle="#0f344c";
+   g.lineWidth=4.2;
+   g.beginPath();
+   g.moveTo(-14,22);
+   g.bezierCurveTo(-18,10,-28,3,-28,-11);
+   g.bezierCurveTo(-28,-27,-15,-37,0,-37);
+   g.bezierCurveTo(15,-37,28,-27,28,-11);
+   g.bezierCurveTo(28,3,18,10,14,22);
+   g.closePath();
+   g.fill();g.stroke();
+
+   // el 5aytan/filament el zar9a fi west el mesbe7
+   g.strokeStyle="#0f344c";
+   g.lineWidth=3.6;
+   g.lineCap="round";
+   g.lineJoin="round";
+   g.beginPath();
+   g.moveTo(-6,22);
+   g.lineTo(-13,-12);
+   g.lineTo(-7,-9);
+   g.lineTo(0,-13);
+   g.lineTo(7,-9);
+   g.lineTo(13,-12);
+   g.lineTo(6,22);
+   g.stroke();
+
+   // lam3at el idha2a el baydha fel fou9 3al isar
+   g.fillStyle="#ffffff";
+   g.beginPath();
+   g.ellipse(-12,-21,6.5,4,-0.55,0,Math.PI*2);
+   g.fill();
+   g.beginPath();
+   g.arc(-18,-12,2.2,0,Math.PI*2);
+   g.arc(-15,-6,1.6,0,Math.PI*2);
+   g.fill();
+
+   g.restore();
+   g.direction="ltr";g.font="700 36px system-ui,sans-serif";g.fillText(t.price,0,h/2-30,fit);
+   g.restore();return;
+  }
+  if(t.luck){
+   /* el blasa el fou9aniya mta3 no9tet el istifhem 3D */
+   g.direction="rtl";g.fillStyle="#10304a";
+   g.font='700 64px "Noto Naskh Arabic","Geeza Pro",Tahoma,Arial,sans-serif';
+   g.fillText("الحظ",0,56,fit);
+   g.restore();return;
+  }
+  if(t.jail){
+   /* rasma 2D jamila (~60% mel mouraba3) w kelmet "السجن" asfel el soura */
+   const ar='px "Noto Naskh Arabic","Geeza Pro",Tahoma,Arial,sans-serif';
+   g.save();
+   g.rotate(-Math.PI/4);
+   drawJailIcon2D(g,0,-18,1.05);
+   g.direction="rtl";
+   g.fillStyle="#10304a";
+   g.font="800 42"+ar;
+   g.fillText("السجن",0,78,fit);
+   g.restore();
+   g.restore();return;
+  }
+  if(t.gojail){
+   /* mayel 45 darja kif el arkan lo5rin */
+   g.save();g.rotate(-Math.PI/4);
+   drawSiren2D(g,0,-24);
+   g.direction="rtl";g.fillStyle="#10304a";
+   g.font='800 36px "Noto Naskh Arabic","Geeza Pro",Tahoma,Arial,sans-serif';
+   g.fillText("اذهب إلى",0,50,170);g.fillText("السجن",0,92,150);
+   g.restore();
+   g.restore();return;
+  }
+  if(t.parking){
+   /* mayel 45 darja kif el sejn: el karhba fel wost w el ktiba ta7tha */
+   g.save();g.rotate(-Math.PI/4);
+   drawCar2D(g,0,-26);
+   g.direction="rtl";g.fillStyle="#10304a";
+   g.font='800 38px "Noto Naskh Arabic","Geeza Pro",Tahoma,Arial,sans-serif';
+   g.fillText("موقف مجاني",0,58,200);
+   g.restore();
+   g.restore();return;
+  }
+  if(t.station){
+   /* el blasa el fou9aniya mta3 el 9itar 3D, ba3d el ktiba, ba3d el soum */
+   g.direction="rtl";
+   const ar='px "Noto Naskh Arabic","Geeza Pro",Tahoma,Arial,sans-serif';
+   g.font="700 40"+ar;g.fillText("محطة",0,-8,fit);
+   g.font="700 "+"44"+ar;g.fillText(t.name.replace("محطة ",""),0,44,fit);
+   g.direction="ltr";g.font="700 36px system-ui,sans-serif";g.fillText(t.price,0,h/2-30,fit);
+   g.restore();return;
+  }
+  const words=t.name.split(" "),lines=words.length>1?[words.slice(0,-1).join(" "),words[words.length-1]]:words;
+  g.font="700 "+(corner?42:31)+"px system-ui,sans-serif";
+  lines.forEach((l,n)=>g.fillText(l,0,-h/2+42+n*38,fit));
+  if(t.group!==undefined){
+   /* qaws (arc) bel loun mta3 el jiha */
+   g.fillStyle=COL[t.group];g.beginPath();g.moveTo(-42,60);g.lineTo(-42,5);g.arc(0,5,42,Math.PI,0);g.lineTo(42,60);g.closePath();g.fill();
+   g.fillStyle="#10304a";g.font="600 34px system-ui,sans-serif";g.fillText(t.price+" D",0,h/2-36,fit);
+  }else{
+   g.fillStyle="#1767a6";g.font="700 "+(corner?96:76)+"px system-ui,sans-serif";g.fillText(t.icon,0,18,fit);
+   g.fillStyle="#10304a";g.font="500 26px system-ui,sans-serif";g.fillText(t.sub,0,h/2-34,fit);
+  }
+  g.restore();
+ });
+});
+
+/* 3rou9 el 5chab: alwe7, 5tout metmawjin, w dhaw fel west */
+function drawWood(g){
+ let k=91;const rnd=(a,b)=>{k=(k*16807)%2147483647;return a+(b-a)*(k/2147483647);};
+ const S=2048,N=8,H=S/N,shades=["#6e4023","#7a4827","#68391f","#744425"];
+ for(let n=0;n<N;n++){
+  const y=n*H;
+  g.save();g.beginPath();g.rect(0,y,S,H);g.clip();
+  g.fillStyle=shades[(n*3+1)%4];g.fillRect(0,y,S,H);
+  for(let i=0;i<75;i++){
+   const gy=y+rnd(-10,H+10),wave=rnd(2,13),length=rnd(300,900),phase=rnd(0,6.28);
+   g.strokeStyle=i%4?"rgba(38,18,7,"+rnd(.07,.28)+")":"rgba(214,150,95,"+rnd(.06,.18)+")";
+   g.lineWidth=rnd(1,4.5);g.beginPath();
+   for(let x=0;x<=S;x+=32){const py=gy+Math.sin(x/length*6.28+phase)*wave;if(x)g.lineTo(x,py);else g.moveTo(x,py);}
+   g.stroke();
+  }
+  if(n%3!==1){
+   const kx=rnd(120,S-120),ky=y+rnd(60,H-60);
+   for(let ring=6;ring>0;ring--){
+    g.strokeStyle="rgba(35,15,5,"+(.5-ring*.055)+")";g.lineWidth=3;
+    g.beginPath();g.ellipse(kx,ky,ring*13,ring*4.5,0,0,Math.PI*2);g.stroke();
+   }
+   g.fillStyle="rgba(35,15,5,.65)";g.beginPath();g.ellipse(kx,ky,11,5,0,0,Math.PI*2);g.fill();
+  }
+  g.restore();
+  /* el fasel bin zouz alwe7 */
+  g.fillStyle="rgba(20,9,3,.75)";g.fillRect(0,y,S,5);
+  g.fillStyle="rgba(240,190,140,.16)";g.fillRect(0,y+5,S,2);
+ }
+ const light=g.createRadialGradient(S/2,S/2,S*.22,S/2,S/2,S*.72);
+ light.addColorStop(0,"rgba(255,205,140,.1)");light.addColorStop(.5,"rgba(30,12,3,.12)");light.addColorStop(1,"rgba(15,6,2,.72)");
+ g.fillStyle=light;g.fillRect(0,0,S,S);
+}
+function drawUnderShadow(g){
+ /* narsmou el mouraba3 barra mel canvas w nkhaliw ken dhellou */
+ const side=512*(SIZE+.5)/15,from=(512-side)/2;
+ g.shadowColor="rgba(0,0,0,.8)";g.shadowBlur=30;g.shadowOffsetX=1000;
+ g.fillStyle="#000";g.fillRect(from-1000,from,side,side);
+}
+
+const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(40,1,.1,200);
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+$("stage").appendChild(renderer.domElement);
+renderer.domElement.setAttribute("aria-label","بلاطو ثلاثي الأبعاد متاع Soug El Medina");
+scene.add(new THREE.HemisphereLight(0xffffff,0x8a7a66,2));
+const sun=new THREE.DirectionalLight(0xfff2d6,1.8);sun.position.set(6,12,4);sun.castShadow=true;
+sun.shadow.mapSize.set(1024,1024);Object.assign(sun.shadow.camera,{left:-9,right:9,top:9,bottom:-9});sun.shadow.bias=-.0005;scene.add(sun);
+
+const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
+const mat=(color,rough=.75)=>new THREE.MeshStandardMaterial({color,roughness:rough});
+function add(geo,m,x,y,z,parent=scene){const o=new THREE.Mesh(geo,m);o.position.set(x,y,z);o.castShadow=o.receiveShadow=true;parent.add(o);return o;}
+/* ===== tawlet 5chab mta3 9ahwa ===== */
+const woodTex=tex(2048,2048,drawWood);
+const TABLE=21,TOP=-.421; /* el plateau ya9ef 3al -.42 */
+add(new THREE.BoxGeometry(TABLE,.7,TABLE),mat("#3b2113",.7),0,TOP-.36,0);
+const deck=add(new THREE.PlaneGeometry(TABLE,TABLE),new THREE.MeshStandardMaterial({map:woodTex,roughness:.62}),0,TOP,0);
+deck.rotation.x=-Math.PI/2;deck.castShadow=false;
+/* dhel na3em ta7t el plateau, bech yban ma7tout moch tayer */
+const underShadow=new THREE.Mesh(new THREE.PlaneGeometry(15,15),new THREE.MeshBasicMaterial({map:tex(512,512,drawUnderShadow),transparent:true,depthWrite:false}));
+underShadow.rotation.x=-Math.PI/2;underShadow.position.set(-.2,TOP+.004,-.16);scene.add(underShadow);
+add(new THREE.BoxGeometry(SIZE+.5,.4,SIZE+.5),mat("#8f8a80",.9),0,-.22,0);
+const top=add(new THREE.PlaneGeometry(SIZE,SIZE),new THREE.MeshStandardMaterial({map:boardTex,roughness:.85}),0,0,0);
+top.rotation.x=-Math.PI/2;top.castShadow=false;
+
+/* rasif: 7jar sghar dayer bel blasa el khadhra w bel plateau men barra */
+function rasif(size,W,N){
+ const H=.09,mid=size/2-W/2,len=(size-2*W)/N;
+ const stones=[mat("#d8d4ca",.9),mat("#bfbab0",.9)];
+ const block=(w,d,x,z,m)=>add(new THREE.BoxGeometry(w,H,d),m,x,H/2,z);
+ for(let i=0;i<N;i++){
+  const along=-size/2+W+len*(i+.5),m=stones[i%2],gap=len-.015;
+  block(gap,W,along,-mid,m);block(gap,W,along,mid,m);
+  block(W,gap,-mid,along,m);block(W,gap,mid,along,m);
+ }
+ [-mid,mid].forEach(x=>[-mid,mid].forEach(z=>block(W-.01,W-.01,x,z,stones[0])));
+}
+rasif(SIZE-2*C,.18,24);
+rasif(SIZE+.5,.25,34);
+
+/* 9itarat 3D fou9 el 4 ma7atat */
+const black=mat("#23272e",.45),steel=new THREE.MeshStandardMaterial({color:"#aab4bd",metalness:.7,roughness:.35});
+const red=mat("#b3202a",.45),gold=new THREE.MeshStandardMaterial({color:"#d9a428",metalness:.6,roughness:.35});
+function train(){
+ const g=new THREE.Group();
+ const box=(w,h,d,m,x,y,z=0)=>add(new THREE.BoxGeometry(w,h,d),m,x,y,z,g);
+ const cyl=(r1,r2,len,m,x,y,z=0)=>add(new THREE.CylinderGeometry(r1,r2,len,20),m,x,y,z,g);
+ /* sekka */
+ for(let i=0;i<7;i++)box(.06,.02,.36,mat("#6b4a2f",1),-.39+i*.13,.012);
+ [-.11,.11].forEach(z=>box(.9,.025,.025,steel,0,.034,z));
+ box(.76,.07,.22,black,0,.13);
+ cyl(.11,.11,.46,red,.1,.27).rotation.z=Math.PI/2;
+ cyl(.115,.115,.04,black,.34,.27).rotation.z=Math.PI/2;
+ [-.02,.17].forEach(x=>cyl(.118,.118,.025,gold,x,.27).rotation.z=Math.PI/2);
+ cyl(.055,.035,.16,black,.24,.43);cyl(.04,.045,.07,gold,.05,.4);
+ box(.26,.28,.27,red,-.25,.31);box(.31,.04,.31,black,-.25,.47);
+ [-.138,.138].forEach(z=>box(.15,.1,.008,mat("#bfe3f5",.2),-.25,.36,z));
+ [-.25,0,.24].forEach(x=>[-.13,.13].forEach(z=>{
+  const r=x<-.1?.095:.07;
+  cyl(r,r,.035,black,x,r+.04,z).rotation.x=Math.PI/2;
+  cyl(r*.35,r*.35,.045,gold,x,r+.04,z).rotation.x=Math.PI/2;
+ }));
+ add(new THREE.ConeGeometry(.1,.14,4),steel,.44,.12,0,g).rotation.z=-Math.PI/2;
+ return g;
+}
+T.forEach((t,i)=>{
+ if(!t.station)return;
+ const p=place(i),holder=new THREE.Group(),loco=train();
+ holder.position.set(p.x-SIZE/2,0,p.y-SIZE/2);holder.rotation.y=-p.r;
+ loco.position.z=-.4;loco.scale.setScalar(.95);
+ holder.add(loco);scene.add(holder);
+});
+
+/* sondou9 3D */
+function chest(){
+ const g=new THREE.Group();
+ const wood=mat("#8a5a2b",.8),dark=mat("#5c3a1a",.8),metal=new THREE.MeshStandardMaterial({color:"#d9a428",metalness:.6,roughness:.35});
+ const box=(w,h,d,m,x,y,z=0)=>add(new THREE.BoxGeometry(w,h,d),m,x,y,z,g);
+ const dome=(r,len,m,x)=>{
+  const geo=new THREE.CylinderGeometry(r,r,len,24,1,false,0,Math.PI);geo.rotateZ(Math.PI/2);
+  return add(geo,m,x,.26,0,g);
+ };
+ box(.62,.24,.38,wood,0,.14);
+ box(.64,.04,.4,dark,0,.04);
+ dome(.19,.62,wood,0);
+ box(.645,.035,.405,metal,0,.26);
+ [-.2,.2].forEach(x=>{box(.06,.245,.395,metal,x,.14);dome(.197,.06,metal,x);});
+ box(.11,.13,.03,metal,0,.22,.205);
+ box(.025,.05,.01,dark,0,.21,.224);
+ return g;
+}
+T.forEach((t,i)=>{
+ if(!t.chest)return;
+ const p=place(i),holder=new THREE.Group(),c=chest();
+ holder.position.set(p.x-SIZE/2,0,p.y-SIZE/2);holder.rotation.y=-p.r;
+ c.position.z=-.38;
+ holder.add(c);scene.add(holder);
+});
+
+/* rezmet flous 3D */
+function money(){
+ const g=new THREE.Group();
+ const note=mat("#7fb77e",.85),edge=mat("#cfe3c4",.9),strip=mat("#f2e6c4",.8),ink=mat("#3f7a4a",.85);
+ const box=(parent,w,h,d,m,x,y,z=0)=>add(new THREE.BoxGeometry(w,h,d),m,x,y,z,parent);
+ function bundle(x,y,z,turn){
+  const b=new THREE.Group();b.position.set(x,y,z);b.rotation.y=turn;g.add(b);
+  for(let i=0;i<5;i++)box(b,.44-(i%2)*.012,.017,.23,i%2?edge:note,(i%2)*.006,.009+i*.018);
+  box(b,.34,.004,.15,ink,0,.092);box(b,.28,.005,.1,note,0,.093);
+  box(b,.085,.102,.236,strip,0,.05);
+ }
+ bundle(-.15,0,.07,.14);bundle(.2,0,-.07,-.2);bundle(.01,.103,0,.04);
+ return g;
+}
+T.forEach((t,i)=>{
+ if(!t.tax)return;
+ const p=place(i),holder=new THREE.Group(),m=money();
+ holder.position.set(p.x-SIZE/2,0,p.y-SIZE/2);holder.rotation.y=-p.r;
+ m.position.z=-.4;
+ holder.add(m);scene.add(holder);
+});
+
+
+
+/* ===== khaznet el dharayeb: fel rokn eli bjanb el mawkef el majjani. fergha 7atta yet5allsou dharayeb ===== */
+const POT={x:-3.25,z:-3.25},POT_UNIT=5000;
+let pot=0;
+const potParts=[]; /* kol 9at3a ma3aha 9addech men wa7da (5.000) lazem bech tban */
+{
+ const g=new THREE.Group();g.position.set(POT.x,0,POT.z);g.rotation.y=Math.PI/4;g.scale.setScalar(1.4);scene.add(g);
+ const note=mat("#7fb77e",.85),edge=mat("#cfe3c4",.9),strip=mat("#f2e6c4",.8),ink=mat("#3f7a4a",.85);
+ const cloth=new THREE.MeshStandardMaterial({color:"#b98b4e",roughness:.95,side:THREE.DoubleSide}),rope=mat("#8c2f22",.7);
+ const coin=new THREE.MeshStandardMaterial({color:"#f2bd2c",metalness:.65,roughness:.3});
+ const coinGeo=new THREE.CylinderGeometry(.062,.062,.018,18);
+ const part=(need,x,y,z,turn=0,size=1)=>{
+  const p=new THREE.Group();p.position.set(x,y,z);p.rotation.y=turn;p.scale.setScalar(size);p.visible=false;g.add(p);
+  potParts.push({need,p});return p;
+ };
+ const box=(parent,w,h,d,m,x,y,z=0)=>add(new THREE.BoxGeometry(w,h,d),m,x,y,z,parent);
+ const bundle=(need,x,y,z,turn)=>{
+  const b=part(need,x,y,z,turn);
+  for(let i=0;i<5;i++)box(b,.4-(i%2)*.012,.017,.21,i%2?edge:note,(i%2)*.006,.009+i*.018);
+  box(b,.31,.004,.135,ink,0,.092);box(b,.25,.005,.09,note,0,.093);
+  box(b,.078,.102,.216,strip,0,.05);
+ };
+ const put=(parent,x,y,z,tx=0,tz=0)=>{add(coinGeo,coin,x,y,z,parent).rotation.set(tx,0,tz);};
+ const sack=(need,x,z,size)=>{
+  const k=part(need,x,0,z,0,size);
+  const profile=[[0,0],[.21,0],[.3,.07],[.31,.18],[.25,.3],[.13,.39],[.095,.43],[.17,.53],[.15,.54]];
+  add(new THREE.LatheGeometry(profile.map(a=>new THREE.Vector2(a[0],a[1])),28),cloth,0,0,0,k);
+  add(new THREE.TorusGeometry(.105,.018,10,28),rope,0,.43,0,k).rotation.x=Math.PI/2;
+  /* el dhhab m3abbi fomm el kis */
+  add(new THREE.CylinderGeometry(.13,.1,.06,20),coin,0,.49,0,k);
+  [[0,.56,0,.2,0],[.07,.535,.03,-.3,.35],[-.07,.54,.02,.25,-.4],[.02,.535,-.08,-.4,.1],[-.02,.53,.09,.5,.15],[.09,.525,-.05,.1,.5]].forEach(c=>put(k,...c));
+ };
+ const coins=(need,list)=>{const c=part(need,0,0,0);list.forEach(([x,z,n])=>{for(let i=0;i<n;i++)put(c,x+(i%2)*.012,.011+i*.019,z);});};
+ /* rozma, ba3d rozmat, ba3d kis dhhab, w ba3d akyes */
+ bundle(1,0,0,.26,.1);bundle(2,-.43,0,.2,-.3);bundle(3,.43,0,.2,.35);
+ bundle(4,-.2,.103,.23,.2);bundle(5,.22,.103,.22,-.15);
+ sack(6,0,-.24,1.15);
+ bundle(7,.01,.206,.23,.05);bundle(8,-.24,0,.53,.45);bundle(9,.26,0,.53,-.4);
+ coins(10,[[0,.56,4],[.02,.7,1],[-.52,.46,3],[.54,.45,2],[.14,.69,1]]);
+ sack(12,-.55,-.2,.9);
+ sack(15,.55,-.2,.9);
+}
+function drawPot(){
+ const units=Math.ceil(pot/POT_UNIT);
+ potParts.forEach(({need,p})=>{p.visible=units>=need;});
+}
+
+/* no9tet istifhem 3D safra, memdouda w las9a fel ga3a */
+function question(){
+ const g=new THREE.Group(),m=mat("#f5c400",.45),R=.058;
+ const pts=[[-.16,.43],[-.135,.55],[0,.61],[.135,.55],[.16,.44],[.09,.35],[.01,.28],[0,.18]].map(a=>new THREE.Vector3(a[0],a[1],0));
+ add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),64,R,16,false),m,0,0,0,g);
+ [pts[0],pts[pts.length-1]].forEach(v=>add(new THREE.SphereGeometry(R,16,12),m,v.x,v.y,0,g));
+ add(new THREE.SphereGeometry(.058,20,14),m,0,.03,0,g);
+ return g;
+}
+T.forEach((t,i)=>{
+ if(!t.luck)return;
+ const p=place(i),holder=new THREE.Group(),q=question();
+ holder.position.set(p.x-SIZE/2,0,p.y-SIZE/2);holder.rotation.y=-p.r;
+ q.position.set(0,.058,.06);q.rotation.x=-Math.PI/2; /* y = ghoulth el 5at, ya3ni tmess el ga3a */
+ holder.add(q);scene.add(holder);
+});
+
+/* zouz bayade9, yabdew fou9 GO */
+function pawn(color){
+ const g=new THREE.Group(),m=mat(color,.35);
+ const profile=[[0,0],[.135,0],[.14,.03],[.12,.055],[.07,.09],[.048,.19],[.045,.25],[.085,.27],[.085,.29],[.04,.305],[0,.305]];
+ add(new THREE.LatheGeometry(profile.map(a=>new THREE.Vector2(a[0],a[1])),32),m,0,0,0,g);
+ add(new THREE.SphereGeometry(.078,24,18),m,0,.365,0,g);
+ return g;
+}
+/* hud: loun atfah mel baydha, bech yet9ra 3al khalfeya el ghamka */
+const START_MONEY=150000,GO_BONUS=20000;
+/* asami el la3bin jeyin mel ghorfa (#players=[...]). bla bihom: zouz la3bin */
+const SKINS=[["#d7263d","#ff6b7d"],["#1663c7","#6db0ff"],["#1f9d55","#5fe39a"],["#e8870e","#ffb454"],["#8e44ad","#d59bf0"],["#0f9c9c","#55e0e0"],["#d6459b","#ff8fce"],["#454f5e","#c3cddd"]];
+function roomNames(){
+ try{
+  const list=JSON.parse(decodeURIComponent(location.hash.replace(/^#players=/,"")));
+  /* el asami jeyin men barra: nna77iw ay 7arf ynajjem ywalli HTML */
+  const clean=list.map(n=>String(n).replace(/[<>&"'`]/g,"").trim().slice(0,20)).filter(Boolean);
+  if(clean.length>=2&&clean.length<=SKINS.length)return clean;
+ }catch(e){}
+ return["Player 1","Player 2"];
+}
+const PLAYERS=roomNames().map((name,n)=>({name,color:SKINS[n][0],hud:SKINS[n][1],money:START_MONEY,shown:START_MONEY}));
+/* blaset el baydha n fou9 el mouraba3 i : fel montasaf ken wa7dou, w bjanb ba3dhhom ken zouz */
+function spotOn(i,n){
+ const p=place(i),corner=i%10===0,turn=-p.r;
+ const here=PLAYERS.map((_,idx)=>idx).filter(idx=>idx===n||(!PLAYERS[idx].out&&PLAYERS[idx].at===i));
+ const k=here.indexOf(n),count=here.length,cols=count<=2?count:Math.min(4,Math.ceil(count/2));
+ const gap=count<=2?(corner?.68:.48):(corner?.34:.23);
+ const dx=(k%cols-(cols-1)/2)*gap,dz=count<=2?.3:.12+Math.floor(k/cols)*.34;
+ return{x:p.x-SIZE/2+dx*Math.cos(turn)+dz*Math.sin(turn),z:p.y-SIZE/2-dx*Math.sin(turn)+dz*Math.cos(turn)};
+}
+function repositionTile(i,movingIdx){
+ PLAYERS.forEach((pl,idx)=>{
+  if(idx!==movingIdx&&!pl.out&&pl.at===i){
+   const s=spotOn(i,idx);
+   pl.piece.position.x=s.x;pl.piece.position.z=s.z;
+  }
+ });
+}
+PLAYERS.forEach((player,n)=>{
+ const piece=pawn(player.color),start=spotOn(0,n);
+ piece.scale.setScalar(PLAYERS.length>4?1.4:1.8);
+ piece.position.set(start.x,0,start.z);
+ scene.add(piece);
+ player.piece=piece;player.at=0;
+});
+repositionTile(0,-1);
+
+/* deed js:start */
+/* bita9et el ardh: tetla3 kif ye93ed el baydha 3al ardh */
+const fmt=n=>String(n).replace(/\B(?=(\d{3})+(?!\d))/g,".");
+const priceOf=t=>Number(t.price.replace(".",""));
+const near250=n=>Math.max(250,Math.round(n/250)*250);
+const inkOn=c=>{const n=parseInt(c.slice(1),16),y=(n>>16)*.299+((n>>8)&255)*.587+(n&255)*.114;return y>150?"#1b1b1b":"#ffffff";};
+const houseIcon=(n,hotel)=>hotel
+ ?'<svg width="30" height="20" viewBox="0 0 30 20" aria-hidden="true"><rect x="2" y="7" width="26" height="11" fill="#fbf7ee" stroke="#111"/><rect x="0" y="4" width="30" height="4" fill="#b8322a" stroke="#111"/><path d="M10 4a5 5 0 0 1 10 0z" fill="#12518f" stroke="#111"/></svg>'
+ :Array.from({length:n},()=>'<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="7" width="10" height="8" fill="#fbf7ee" stroke="#111"/><path d="M1 8L8 2l7 6z" fill="#c4532f" stroke="#111"/><rect x="7" y="10" width="2.5" height="5" fill="#12518f"/></svg>').join("");
+function deedOf(i){
+ const t=T[i];if(!t||!t.price)return null;
+ const p=priceOf(t),row=(label,value,cls="")=>'<div class="row '+cls+'"><dt>'+label+'</dt><dd>'+value+'</dd></div>';
+ if(t.band){
+  const r=near250(p*.1),set=r*2,h=[.5,1.5,2.7,3.5].map(k=>near250(p*k)),hotel=near250(p*4.2),build=Math.max(5000,Math.round(p*.7/500)*500);
+  return{color:t.band,kind:"سند ملكية",name:t.name,price:p,body:
+   row("الكراء",fmt(r),"big")+row("بالمجموعة كاملة",fmt(set))+
+   [1,2,3,4].map((n,k)=>row("بـ"+houseIcon(n),fmt(h[k]))).join("")+row("بهوتيل "+houseIcon(0,true),fmt(hotel)),
+   foot:row("ثمن الدار",fmt(build))+row("ثمن الهوتيل",fmt(build)),note:"الهوتيل يتبنى بعد 4 ديار",mortgage:p/2};
+ }
+ if(t.station)return{color:"#2a3441",kind:"محطة قطار",name:t.name,price:p,body:
+   row("بمحطة وحدة",fmt(p/8),"big")+row("بمحطتين",fmt(p/4))+row("بـ3 محطات",fmt(p/2))+row("بـ4 محطات",fmt(p)),foot:"",mortgage:p/2};
+ if(t.utility||t.water)return{color:t.water?"#3a9ad9":"#f5c518",kind:"شركة",name:t.name,price:p,body:
+   row("شركة وحدة","800 × النرد","big")+row("الشركتين","2.000 × النرد"),foot:"",mortgage:p/2};
+ return null;
+}
+/* el wa9t eli 3andou el la3eb bech yakhtar (thwani), w a5er kam thanya yebda el ta7dhir */
+const DEED_TIME=30,DEED_WARN=5;
+let deedTimers=[];
+let auction=null; /* mazad ma7loul tawa */
+/* wa9t el mazad el lo3b yetwasel: el 7ajat eli fih ma7jouzin */
+const funds=p=>p.money-(auction&&auction.bidder===p?auction.price:0);
+const onLot=i=>Boolean(auction&&!auction.item.jail&&auction.item.i===i);
+const lotInGroup=i=>Boolean(auction&&!auction.item.jail&&T[i].band&&T[auction.item.i].band===T[i].band);
+const freeCards=p=>(p.jailFree||0)-(auction&&auction.item.jail&&auction.seller===p?1:0);
+let afterDeed=null; /* el dor yestanna 7atta el la3eb yechri wala yet5atta */
+function deedHTML(d,afford=true){
+ return '<div class="deedbox" id="deedbox"><div class="deed" dir="rtl" role="dialog" aria-label="'+d.name+'"><header style="background:'+d.color+';color:'+inkOn(d.color)+'"><small>'+d.kind+'</small><h2>'+d.name+'</h2><div class="price">الثمن '+fmt(d.price)+'</div></header>'
+  +'<dl>'+d.body+'</dl><hr><div class="foot">'+d.foot+'</div>'
+  +'<div class="foot"><div class="row"><dt>قيمة الرهن</dt><dd>'+fmt(d.mortgage)+'</dd></div></div>'
+  +(d.note?'<div class="note">'+d.note+'</div>':'')
+  +(afford?'':'<div class="poor">فلوسك ما تكفيش</div>')
+  +'<div class="acts"><button type="button" class="buy" id="deedbuy"'+(afford?'':' disabled')+'>شراء</button><button type="button" class="skip" id="deedskip">تخطّي</button></div></div>'
+  +'<div id="deedtimer" aria-hidden="true"></div></div>';
+}
+/* ken el ardh 3andha sa7bha, ma tetla3ch bita9a (el kra yji ba3d) */
+const OWNER={},MORTGAGED={},HOUSES={},HOUSE_GRP={};
+const CUFFS='<svg class="cuffs" width="26" height="18" viewBox="0 0 26 18" aria-hidden="true" fill="none"><g stroke="#e8eef5" stroke-width="2.6"><circle cx="6.5" cy="11" r="5"/><circle cx="19.5" cy="11" r="5"/></g><path d="M7 5.5Q13 0 19 5.5" stroke="#c3ccd8" stroke-width="1.8" stroke-dasharray="3 1.4"/><g fill="#c3ccd8"><rect x="4.5" y="3.8" width="4" height="3.6" rx="1"/><rect x="17.5" y="3.8" width="4" height="3.6" rx="1"/></g></svg>';
+/* tartib el kourout: el alwen b tartib el plateau, ba3d el ma7atat, ba3d el charikat */
+const groupRank=i=>T[i].band?T.findIndex(x=>x.band===T[i].band):T[i].station?100:101;
+function renderMyProps(){
+ const box=$("myprops");if(!box)return;
+ const me=PLAYERS[turn];
+ const mine=T.map((t,i)=>({t,i})).filter(({i})=>OWNER[i]===me).sort((a,b)=>groupRank(a.i)-groupRank(b.i)||a.i-b.i);
+ const free=me.jailFree||0;
+ const jailCard=free?'<div class="minicard jailcard"><div class="line"><span>خروج من السجن'+(free>1?' ×'+free:'')+'</span>'+CUFFS+'</div></div>':'';
+ let last=free?-1:null;
+ box.innerHTML=jailCard+mine.map(({t,i})=>{
+  const d=deedOf(i),h=HOUSES[i]||0,m=MORTGAGED[i],rank=groupRank(i),first=last!==null&&rank!==last;
+  last=rank;
+  return '<div class="minicard'+(m?' mortgaged':'')+(first?' newgroup':'')+'" data-idx="'+i+'" role="button" tabindex="0" style="--c:'+d.color+'">'
+   +'<div class="line"><span>'+t.name+'</span>'
+   +(h?'<span class="houses">'+houseIcon(h===5?0:h,h===5)+'</span>':'')
+   +'</div>'
+   +(m?'<span class="tag">مرهونة</span>':'')
+   +'</div>';
+ }).join("");
+ box.querySelectorAll(".minicard[data-idx]").forEach(el=>{
+  el.onclick=()=>{
+   if(throwing||moving)return;
+   manageDeed(Number(el.dataset.idx),PLAYERS[turn]);
+  };
+  el.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();el.onclick();}};
+ });
+}
+/* el majmou3a: el arathi eli 3andhom nafs el loun */
+const groupHas=(i,test)=>Boolean(T[i].band)&&T.some((x,k)=>x.band===T[i].band&&test(k));
+const hasMortgage=i=>groupHas(i,k=>MORTGAGED[k]);
+function manageDeed(i,player){
+ if(afterDeed||OWNER[i]!==player||player!==PLAYERS[turn])return;
+ const d=deedOf(i),t=T[i];if(!d)return;
+ hideDeed();
+ const isMort=Boolean(MORTGAGED[i]);
+ const hCount=HOUSES[i]||0;
+ const buildCost=t.band?Math.max(5000,Math.round(d.price*.7/500)*500):0;
+ let acts="";
+ if(isMort){
+  const canPay=funds(player)>=d.mortgage;
+  acts='<button type="button" class="unmortgage" id="deedunmort"'+(canPay?'':' disabled')+'>فك الرهن</button>';
+ }else{
+  if(t.band&&hCount<5){
+   const hasFullSet=T.every((x,k)=>x.band!==t.band||OWNER[k]===player);
+   const canBuild=hasFullSet&&!hasMortgage(i)&&!lotInGroup(i)&&funds(player)>=buildCost;
+   const label=hCount===4?"إضافة نزل":"إضافة منزل";
+   acts+='<button type="button" class="house" id="deedhouse"'+(canBuild?'':' disabled')+'>'+label+'</button>';
+  }
+  acts+='<button type="button" class="mortgage" id="deedmort">رهن الأرض</button>';
+ }
+ $("deed").innerHTML='<div class="deedbox" id="deedbox"><button type="button" class="deed-x" id="deedclose" aria-label="إغلاق">×</button><div class="deed" dir="rtl" role="dialog" aria-label="'+d.name+'"><header style="background:'+d.color+';color:'+inkOn(d.color)+'"><small>'+d.kind+(isMort?' • مرهونة':'')+'</small><h2>'+d.name+'</h2><div class="price">الثمن '+fmt(d.price)+'</div></header>'
+  +'<dl>'+d.body+'</dl><hr><div class="foot">'+d.foot+'</div>'
+  +'<div class="foot"><div class="row"><dt>قيمة الرهن</dt><dd>'+fmt(d.mortgage)+'</dd></div></div>'
+  +(d.note?'<div class="note">'+d.note+'</div>':'')
+  +(hCount>0?'<div class="note">⚠️ إذا ترهن الأرض تخسر '+(hCount===5?"النزل":"الديار")+' الي عليها</div>':'')
+  +(hasMortgage(i)?'<div class="note">ما تنجمش تبني وفي المجموعة أرض مرهونة</div>':'')
+  +(onLot(i)?'<div class="note">🔨 الأرض هاذي في المزاد</div>':'')
+  +'<div class="acts">'+(onLot(i)?'':acts)+'</div></div></div>';
+ $("deed").classList.add("manage-open");
+ $("deed").hidden=false;
+ $("deed").onclick=e=>{if(e.target===$("deed"))hideDeed();};
+ $("deedclose").onclick=hideDeed;
+ if($("deedmort"))$("deedmort").onclick=()=>mortgageProp(i,player);
+ if($("deedunmort"))$("deedunmort").onclick=()=>unmortgageProp(i,player);
+ if($("deedhouse"))$("deedhouse").onclick=()=>buildHouse(i,player,buildCost);
+}
+function mortgageProp(i,player){
+ const d=deedOf(i);if(!d||player!==PLAYERS[turn]||OWNER[i]!==player||MORTGAGED[i]||onLot(i))return;
+ MORTGAGED[i]=true;
+ if(HOUSES[i]){HOUSES[i]=0;drawHouses(i);}
+ changeMoney(player,d.mortgage);
+ paintTile(i);
+ hideDeed();
+ renderMyProps();
+}
+function unmortgageProp(i,player){
+ const d=deedOf(i);if(!d||player!==PLAYERS[turn]||OWNER[i]!==player||!MORTGAGED[i]||onLot(i)||funds(player)<d.mortgage)return;
+ MORTGAGED[i]=false;
+ changeMoney(player,-d.mortgage);
+ paintTile(i);
+ hideDeed();
+ renderMyProps();
+}
+function buildHouse(i,player,cost){
+ const t=T[i];
+ if(!t||!t.band||player!==PLAYERS[turn]||OWNER[i]!==player||MORTGAGED[i]||lotInGroup(i)||funds(player)<cost)return;
+ if(!T.every((x,k)=>x.band!==t.band||OWNER[k]===player)||hasMortgage(i))return;
+ const h=(HOUSES[i]||0)+1;if(h>5)return;
+ HOUSES[i]=h;
+ changeMoney(player,-cost);
+ drawHouses(i);
+ renderMyProps();
+ manageDeed(i,player);
+}
+function drawHouses(i){
+ const h=HOUSES[i]||0;
+ if(!HOUSE_GRP[i]){
+  const p=place(i),g=new THREE.Group();
+  g.position.set(p.x-SIZE/2,0,p.y-SIZE/2);g.rotation.y=-p.r;
+  scene.add(g);HOUSE_GRP[i]=g;
+ }
+ const g=HOUSE_GRP[i];
+ while(g.children.length)g.remove(g.children[0]);
+ const makeHouse=(x)=>{
+  const hg=new THREE.Group();hg.position.set(x,0,-.6);
+  add(new THREE.BoxGeometry(.15,.11,.14),mat("#fff8e6",.6),0,.055,0,hg);
+  const roof=add(new THREE.ConeGeometry(.125,.09,4),mat("#c0392b",.5),0,.155,0,hg);
+  roof.rotation.y=Math.PI/4;
+  add(new THREE.BoxGeometry(.035,.06,.01),mat("#12518f",.4),0,.03,.072,hg);
+  g.add(hg);
+ };
+ const makeHotel=()=>{
+  const hg=new THREE.Group();hg.position.set(0,0,-.6);
+  add(new THREE.BoxGeometry(.38,.22,.22),mat("#b8322a",.45),0,.11,0,hg);
+  add(new THREE.BoxGeometry(.41,.03,.25),mat("#f4f4f0",.5),0,.235,0,hg);
+  const dome=add(new THREE.ConeGeometry(.12,.1,4),mat("#e0ac2b",.4),0,.3,0,hg);
+  dome.rotation.y=Math.PI/4;
+  add(new THREE.BoxGeometry(.1,.09,.02),mat("#12518f",.3),0,.045,.115,hg);
+  [-.11,.11].forEach(wx=>[0.09,0.16].forEach(wy=>add(new THREE.BoxGeometry(.05,.04,.01),mat("#bfe3f5",.2),wx,wy,.112,hg)));
+  g.add(hg);
+ };
+ if(h===5){makeHotel();}
+ else{for(let k=0;k<h;k++)makeHouse(-.3+k*.2);}
+}
+function showDeed(i,player){
+ const d=deedOf(i);if(!d||OWNER[i])return false;
+ hideDeed();
+ $("deed").innerHTML=deedHTML(d,funds(player)>=d.price);$("deed").hidden=false;
+ /* el khat el abyedh yersem 3al 7awef bel kias el 7a9i9i mta3 el bita9a */
+ const box=$("deedbox"),W=box.offsetWidth||310,H=box.offsetHeight||440;
+ $("deedtimer").innerHTML='<svg width="'+W+'" height="'+H+'" viewBox="0 0 '+W+' '+H+'"><rect x="2.5" y="2.5" width="'+(W-5)+'" height="'+(H-5)+'" rx="10" pathLength="100" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="100 100" style="animation-duration:'+DEED_TIME+'s"/></svg>';
+ $("deedbuy").onclick=()=>buyDeed(i,player);$("deedskip").onclick=hideDeed;
+ /* ki yekhlas el wa9t, el bita9a tetsaker w el ardh tfout (kima "tekhatti") */
+ deedTimers=[setTimeout(()=>{box.className+=" warn";},(DEED_TIME-DEED_WARN)*1000),setTimeout(hideDeed,DEED_TIME*1000)];
+ return true;
+}
+/* shira2: yenqess ethaman, w tet7at 3alama b loun el la3eb 3al ardh */
+function buyDeed(i,player){
+ const d=deedOf(i);
+ if(!d||OWNER[i]||funds(player)<d.price)return;
+ OWNER[i]=player;
+ changeMoney(player,-d.price);
+ paintTile(i);
+ hideDeed();
+ renderMyProps();
+}
+/* el kra: kol ardh w 9adeh tkalef */
+const RENT_PER_PIP=200;
+function rentOf(i,owner,total){
+ if(MORTGAGED[i])return 0;
+ const t=T[i],p=priceOf(t);
+ if(t.band){
+  const h=HOUSES[i]||0;
+  if(h===5)return near250(p*4.2);
+  if(h>0)return near250(p*[.5,1.5,2.7,3.5][h-1]);
+  const base=near250(p*.1),full=T.every((x,k)=>x.band!==t.band||OWNER[k]===owner);
+  return full?base*2:base;
+ }
+ if(t.station)return p/8*Math.pow(2,T.filter((x,k)=>x.station&&OWNER[k]===owner).length-1);
+ if(t.utility||t.water)return(T.filter((x,k)=>(x.utility||x.water)&&OWNER[k]===owner).length===2?10:4)*total*RENT_PER_PIP;
+ return 0;
+}
+/* nos5a ndhifa mel plateau, bech nraj3ou el mouraba3 kif ytbaddel 7alou */
+let cleanBoard=null;
+/* ardh meshria: baydha sghira bloun moulha louta 3al isar. marhouna: cherit mta3 police */
+function paintTile(i){
+ const g=boardTex.image&&boardTex.image.getContext&&boardTex.image.getContext("2d"),owner=OWNER[i];
+ if(!g||(!owner&&!cleanBoard))return;
+ if(!cleanBoard){cleanBoard=document.createElement("canvas");cleanBoard.width=cleanBoard.height=2048;cleanBoard.getContext("2d").drawImage(boardTex.image,0,0);}
+ const p=place(i),w=PX,h=C*PX,turned=Math.floor(i/10)%2===1;
+ const bw=turned?h:w,bh=turned?w:h,bx=p.x*PX-bw/2,by=p.y*PX-bh/2;
+ g.save();
+ g.drawImage(cleanBoard,bx,by,bw,bh,bx,by,bw,bh);
+ if(!owner){g.restore();boardTex.needsUpdate=true;return;}
+ g.translate(p.x*PX,p.y*PX);g.rotate(p.r);
+ g.beginPath();g.rect(-w/2+2,-h/2+2,w-4,h-4);g.clip();
+ /* essoum yetfasekh */
+ g.fillStyle="#fffdf8";g.fillRect(-w/2+3,h/2-58,w-6,55);
+ if(MORTGAGED[i])drawTape(g);
+ else drawOwnerPawn(g,-w/2+25,h/2-9,owner.color);
+ g.restore();boardTex.needsUpdate=true;
+}
+function drawOwnerPawn(g,x,y,color){
+ g.save();g.translate(x,y);g.lineJoin="round";
+ g.fillStyle=color;g.strokeStyle="#141414";g.lineWidth=3;
+ const part=draw=>{g.beginPath();draw();g.closePath();g.fill();g.stroke();};
+ part(()=>{g.moveTo(-6,-27);g.lineTo(6,-27);g.quadraticCurveTo(6,-16,13,-8);g.lineTo(-13,-8);g.quadraticCurveTo(-6,-16,-6,-27);});
+ part(()=>roundRect(g,-16,-9,32,9,4));
+ part(()=>g.arc(0,-34,10,0,Math.PI*2));
+ g.fillStyle="rgba(255,255,255,.65)";g.beginPath();g.arc(-3.5,-37,3,0,Math.PI*2);g.fill();
+ g.restore();
+}
+function drawTape(g){
+ const L=520,H=50,E=10;
+ g.save();g.translate(0,88);g.rotate(-14*Math.PI/180);
+ g.shadowColor="rgba(0,0,0,.45)";g.shadowBlur=12;g.shadowOffsetY=7;
+ g.fillStyle="#ffd500";g.fillRect(-L/2,-H/2,L,H);
+ g.shadowColor="transparent";
+ /* 5tout k7al maylin fou9 w louta */
+ [-H/2,H/2-E].forEach(y=>{
+  g.save();g.beginPath();g.rect(-L/2,y,L,E);g.clip();
+  g.fillStyle="#111";
+  for(let x=-L/2;x<L/2;x+=26){g.beginPath();g.moveTo(x,y+E);g.lineTo(x+E,y);g.lineTo(x+E*2,y);g.lineTo(x+E,y+E);g.closePath();g.fill();}
+  g.restore();
+ });
+ g.fillStyle="#111";g.textAlign="center";g.textBaseline="middle";g.direction="rtl";
+ g.font='900 30px "Noto Naskh Arabic","Geeza Pro",Tahoma,Arial,sans-serif';
+ g.fillText("مرهونة",0,1);
+ g.restore();
+}
+function hideDeed(){deedTimers.forEach(clearTimeout);deedTimers=[];$("deed").hidden=true;$("deed").classList.remove("manage-open");$("deed").onclick=null;
+ const done=afterDeed;afterDeed=null;if(done)done();}
+/* ===== rozmet el 7adh: el kourout w el sa7b ===== */
+let startDraw=()=>{},updateDraw=()=>{},closeDraw=()=>{}; /* yet3ammarou ba3d, 3and rozmet el kourout */
+const LUCK=[
+/* mood: "happy" kif tarba7, "sad" kif tkhsar. el boukhara (mouvement bark) bla wjeh */
+ {text:"رجعت للبداية بخطوة وحدة: امشي لـ GO وخذ 20.000.",mood:"happy"},
+ {text:"امشي لشارع محمد الخامس."},
+ {text:"سفرة للساحل: امشي لمحطة سوسة."},
+ {text:"قهوة في باب بنات: امشي لشارع باب بنات."},
+ {text:"حلمت بباريس: امشي لشارع باريس."},
+ {text:"القطار قرّب: امشي لأقرب محطة. إذا عندها صاحب، خلّص ضعف الكراء."},
+ {text:"نسيت المفاتح في الدار: ارجع 3 مربعات.",mood:"sad"},
+ {text:"تجاوزت الإشارة الحمراء وشرطي المرور شافك: امشي للسجن.",mood:"sad"},
+ {text:"عندك واسطة: اخرج من السجن مجانا. احتفظ بالكرتة.",mood:"happy"},
+ {text:"مبروك ربحت في البروموسبور: خذ 10.000.",mood:"happy"},
+ {text:"البنك يوزّع أرباح: خذ 5.000.",mood:"happy"},
+ {text:"قرض السكن وصل: خذ 15.000.",mood:"happy"},
+ {text:"فزت في مسابقة الطبخ: خذ 5.000.",mood:"happy"},
+ {text:"عيد ميلادك: كل لاعب يعطيك 1.000.",mood:"happy"},
+ {text:"سرعة زايدة في الطريق السيارة: خلّص 3.000.",mood:"sad"},
+ {text:"فاتورة الستاغ جات غالية: خلّص 4.000.",mood:"sad"},
+ {text:"تعطّلت السيارة: خلّص 6.000 للميكانيسيان.",mood:"sad"},
+ {text:"عرس في العائلة: خلّص 2.000 لكل لاعب.",mood:"sad"},
+ {text:"الديار تحتاج صيانة: خلّص 2.500 على كل دار و10.000 على كل هوتيل.",mood:"sad"}
+];
+/* kol rozma tetkhalet, w kol karta tetsa77eb marra 7atta ykhalsou, ba3d nkhalto men jdid */
+const makeDeck=cards=>{
+ let order=[],at=0;
+ return()=>{
+  if(at>=order.length){
+   order=cards.map((_,i)=>i);
+   for(let i=order.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[order[i],order[j]]=[order[j],order[i]];}
+   at=0;
+  }
+  return cards[order[at++]];
+ };
+};
+/* kourout el sandou9 el baladi (azra9 w dhahabi, kima el sandou9) */
+const CHEST=[
+ {text:"خالك مات وخلّالك ورث قيمتو 15.000.",mood:"happy"},
+ {text:"رجّعولك ضرائب زايدة: خذ 5.000.",mood:"happy"},
+ {text:"الصابة متاع الزيتون جات باهية: خذ 12.000.",mood:"happy"},
+ {text:"ولدك نجح في الباك: كل لاعب يعطيك 1.500 فرحة.",mood:"happy"},
+ {text:"اليوم عيد ميلادك: كل واحد يعطيك 1.500 هدية.",mood:"happy"},
+ {text:"واحد رجّعلك الدين متاعك: خذ 6.000.",mood:"happy"},
+ {text:"منحة التقاعد وصلت: خذ 10.000.",mood:"happy"},
+ {text:"المحامي نجّحلك القضية: اخرج من السجن مجانا. احتفظ بالكرتة.",mood:"happy"},
+ {text:"رجعت للبداية: امشي لـ GO وخذ 20.000.",mood:"happy"},
+ {text:"مرضت وعديت عند الطبيب: خلّص 4.000.",mood:"sad"},
+ {text:"العودة المدرسية جات: خلّص 5.000 حق الأدوات.",mood:"sad"},
+ {text:"اشتريت كبش العيد: خلّص 10.000.",mood:"sad"},
+ {text:"البلدية بعثتلك رسوم: خلّص 2.500.",mood:"sad"},
+ {text:"عزمت صحابك في المطعم: خلّص 1.000 لكل لاعب.",mood:"sad"},
+ {text:"سبّاك الدار جاك في الليل: خلّص 2.000.",mood:"sad"},
+ {text:"وقفت في بلاصة ممنوعة: خلّص 1.500 للباركينغ.",mood:"sad"},
+ {text:"تأمين السيارة تجدّد: خلّص 6.000.",mood:"sad"},
+ {text:"مخالفة قيادة في حالة سكر: امشي للسجن.",mood:"sad"},
+ {text:"البلدية تجدّد الواجهات: خلّص 4.000 على كل دار و12.000 على كل هوتيل.",mood:"sad"}
+];
+const luckDeck=makeDeck(LUCK),chestDeck=makeDeck(CHEST);
+/* wejh ydhal3: far7an kif tarba7, 7azin kif tkhsar */
+function drawMood(g,x,y,r,mood){
+ g.save();g.lineCap="round";g.strokeStyle="#10304a";g.lineWidth=9;
+ g.fillStyle=mood==="happy"?"#8fe3a0":"#ff9a92";
+ g.beginPath();g.arc(x,y,r,0,Math.PI*2);g.fill();g.stroke();
+ g.fillStyle="#10304a";
+ [-1,1].forEach(side=>{g.beginPath();g.arc(x+side*r*.36,y-r*.22,r*.1,0,Math.PI*2);g.fill();});
+ g.beginPath();
+ if(mood==="happy")g.arc(x,y+r*.02,r*.52,Math.PI*.15,Math.PI*.85);
+ else g.arc(x,y+r*.78,r*.5,Math.PI*1.2,Math.PI*1.8);
+ g.stroke();
+ if(mood!=="happy"){g.fillStyle="#3b9be0";g.beginPath();g.ellipse(x+r*.52,y+r*.12,r*.09,r*.15,0,0,Math.PI*2);g.fill();}
+ g.restore();
+}
+/* wejh el karta: el 7adh asfer, el sandou9 azra9 b etar dhahabi */
+const THEMES={
+ luck:{bg:"#f7c415",outer:"#fff8e6",inner:"#10304a",ink:"#10304a",title:"الحظ"},
+ chest:{bg:"#17406e",outer:"#e0ac2b",inner:"#f6e3a1",ink:"#fff4d6",title:"الصندوق البلدي"}
+};
+function cardFace(card,kind){
+ const th=THEMES[kind],text=card.text;
+ return tex(1024,700,g=>{
+  g.fillStyle=th.bg;g.fillRect(0,0,1024,700);
+  g.strokeStyle=th.outer;g.lineWidth=36;g.strokeRect(40,40,944,620);
+  g.strokeStyle=th.inner;g.lineWidth=10;g.strokeRect(76,76,872,548);
+  g.textAlign="center";g.textBaseline="middle";g.fillStyle=th.ink;g.direction="rtl";
+  const font=px=>'800 '+px+'px "Noto Naskh Arabic","Geeza Pro",Tahoma,Arial,sans-serif';
+  g.font=font(70).replace("800","900");g.fillText(th.title,512,152,kind==="chest"?430:500);
+  if(card.mood)[222,802].forEach(x=>drawMood(g,x,152,46,card.mood));
+  g.fillRect(190,212,644,7);
+  let px=80,lines=[];
+  for(;px>=38;px-=4){
+   g.font=font(px);lines=[];let row="";
+   text.split(" ").forEach(word=>{const next=row?row+" "+word:word;if(row&&g.measureText(next).width>740){lines.push(row);row=word;}else row=next;});
+   lines.push(row);
+   if(lines.length*px*1.42<=340)break;
+  }
+  const lh=px*1.42,top=432-lines.length*lh/2+lh/2;
+  g.font=font(px);lines.forEach((line,i)=>g.fillText(line,512,top+i*lh,800));
+ });
+}
+/* deed js:end */
+
+/* zouz nard: tartib el wjouh +x,-x,+y,-y,+z,-z */
+const FACES=[3,4,1,6,2,5];
+const NORMALS=[[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]];
+const PIPS={1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]};
+const dieMats=FACES.map(v=>new THREE.MeshStandardMaterial({roughness:.35,map:tex(128,128,g=>{
+ g.fillStyle="#fffdf8";g.fillRect(0,0,128,128);
+ g.strokeStyle="#c9c1ae";g.lineWidth=6;g.strokeRect(3,3,122,122);
+ g.fillStyle=v===1?"#d01f26":"#10304a";
+ PIPS[v].forEach(n=>{g.beginPath();g.arc(32+(n%3)*32,32+Math.floor(n/3)*32,v===1?17:12,0,Math.PI*2);g.fill();});
+})}));
+const SIDE=.62,REST=SIDE/2;
+const dice=[-.55,.55].map(x=>add(new THREE.BoxGeometry(SIDE,SIDE,SIDE),dieMats,x,REST,0));
+
+/* === physique: ja7bdhiya, sadma 3al arkan, i7tikak === */
+const STEP=1/240,GRAVITY=16,LIMIT=2.6,INERTIA=SIDE*SIDE/6;
+const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+const plus=(a,b,k=1)=>[a[0]+b[0]*k,a[1]+b[1]*k,a[2]+b[2]*k];
+function rotate(q,v){
+ const u=[q[0],q[1],q[2]],t=cross(u,v).map(x=>2*x);
+ return plus(plus(v,t,q[3]),cross(u,t));
+}
+const CORNERS=[];
+[-1,1].forEach(x=>[-1,1].forEach(y=>[-1,1].forEach(z=>CORNERS.push([x*REST,y*REST,z*REST]))));
+/* el 7ayet: el ga3a w 4 7oudoud ma ybanouch */
+const PLANES=[{n:[0,1,0],d:0},{n:[1,0,0],d:-LIMIT},{n:[-1,0,0],d:-LIMIT},{n:[0,0,1],d:-LIMIT},{n:[0,0,-1],d:-LIMIT}];
+function push(body,r,impulse){
+ body.v=plus(body.v,impulse);
+ body.w=plus(body.w,cross(r,impulse),1/INERTIA);
+}
+const speedAt=(body,r)=>plus(body.v,cross(body.w,r));
+function collide(body){
+ let touching=false;
+ PLANES.forEach(({n,d})=>{
+  let deepest=0;
+  const hits=[];
+  CORNERS.forEach(c=>{
+   const r=rotate(body.q,c),depth=dot(plus(body.p,r),n)-d;
+   if(depth<0){hits.push(r);deepest=Math.min(deepest,depth);}
+  });
+  if(!hits.length)return;
+  touching=true;
+  for(let pass=0;pass<4;pass++)hits.forEach(r=>{
+   const vn=dot(speedAt(body,r),n);
+   if(vn>=0)return;
+   const bounce=pass===0&&vn<-1.2?.32:0;
+   const rn=cross(r,n),jn=-(1+bounce)*vn/(1+dot(rn,rn)/INERTIA);
+   push(body,r,n.map(x=>x*jn));
+   const now=speedAt(body,r),slide=plus(now,n,-dot(now,n)),len=Math.hypot(...slide);
+   if(len<1e-6)return;
+   const t=slide.map(x=>x/len),rt=cross(r,t);
+   const jt=Math.min(len/(1+dot(rt,rt)/INERTIA),.45*jn);
+   push(body,r,t.map(x=>-x*jt));
+  });
+  body.p=plus(body.p,n,-deepest);
+ });
+ return touching;
+}
+/* zouz nard ma yod5louch fi ba3dhhom */
+function separate(a,b){
+ const gap=plus(a.p,b.p,-1),len=Math.hypot(...gap)||1e-6,min=SIDE*1.3;
+ if(len>=min)return;
+ const n=gap.map(x=>x/len),over=(min-len)/2,closing=dot(plus(a.v,b.v,-1),n);
+ a.p=plus(a.p,n,over);b.p=plus(b.p,n,-over);
+ if(closing<0){const j=-closing*.7;a.v=plus(a.v,n,j);b.v=plus(b.v,n,-j);}
+}
+function advance(body){
+ body.v[1]-=GRAVITY*STEP;
+ body.p=plus(body.p,body.v,STEP);
+ const [x,y,z]=body.w,[a,b,c,e]=body.q,h=STEP/2;
+ const q=[a+h*(x*e+y*c-z*b),b+h*(y*e+z*a-x*c),c+h*(z*e+x*b-y*a),e-h*(x*a+y*b+z*c)];
+ const len=Math.hypot(...q);body.q=q.map(v=>v/len);
+ if(collide(body)){
+  body.v=body.v.map((v,i)=>i===1?v:v*.995);
+  body.w=body.w.map(v=>v*.992);
+ }
+}
+/* el wjah eli fou9 */
+function topFace(q){
+ let best=0,height=-2;
+ NORMALS.forEach((n,i)=>{const y=rotate(q,n)[1];if(y>height){height=y;best=i;}});
+ return{value:FACES[best],flat:height};
+}
+const rand=(a,b)=>a+Math.random()*(b-a);
+function randomQuat(){
+ const u=Math.random(),a=rand(0,6.2832),b=rand(0,6.2832),m=Math.sqrt(1-u),n=Math.sqrt(u);
+ return[m*Math.sin(a),m*Math.cos(a),n*Math.sin(b),n*Math.cos(b)];
+}
+/* kol ramya mel jiha o5ra, b sor3a w dawaran mo5talfin */
+function simulate(){
+ const from=rand(0,6.2832),dir=[-Math.cos(from),0,-Math.sin(from)],side=[-dir[2],0,dir[0]];
+ const bodies=[-.55,.55].map(offset=>({
+  p:plus(plus([0,rand(1.5,2.3),0],dir,-1.9),side,offset),
+  v:plus(plus([0,rand(.5,2.5),0],dir,rand(3.2,5.5)),side,rand(-1.4,1.4)),
+  w:plus(plus([rand(-7,7),rand(-7,7),rand(-7,7)],side,-rand(9,16)),dir,rand(-4,4)),
+  q:randomQuat()
+ }));
+ const frames=[];let quiet=0;
+ for(let i=0;i<240*7;i++){
+  bodies.forEach(advance);
+  separate(bodies[0],bodies[1]);
+  if(i%4===0)frames.push(bodies.map(b=>({p:b.p.slice(),q:b.q.slice()})));
+  const still=bodies.every(b=>Math.hypot(...b.v)<.12&&Math.hypot(...b.w)<.25&&topFace(b.q).flat>.995&&b.p[1]<REST+.02);
+  quiet=still?quiet+1:0;
+  if(quiet>48)return{frames,values:bodies.map(b=>topFace(b.q).value)};
+ }
+ return null; /* ma waga3ch msatta7: n3awdou */
+}
+const calmDice=matchMedia("(prefers-reduced-motion: reduce)").matches;
+const SLOW=.65; /* nbatti chwaya bech tban el 7araka */
+let throwing=null,moving=null,turn=0,playAgain=false,doubles=0;
+/* purse js:start */
+/* el flous: el ra9m yetzid wala yenqess 3la 2 thwani, w ya3ti el far9 fi west el chacha */
+const MONEY_TIME=2000;
+let holdBig=null,lastBig=null;
+const cur='<span class="cur">$</span>';
+/* el ra9m el kbir: mta3 el la3eb eli 3andou el dor, ama kif tetbaddel flousou yo93ed 7atta ykamel el 3add */
+const bigPlayer=()=>holdBig&&performance.now()<holdBig.until?holdBig.p:PLAYERS[turn];
+function renderPurse(){
+ const me=bigPlayer(),others=PLAYERS.filter(p=>p!==me);
+ lastBig=me;
+ $("purse").innerHTML='<div class="me" style="color:#fff"><b>'+fmt(me.shown)+cur+'</b></div>'
+  +'<ul>'+others.map(p=>'<li style="color:'+p.hud+'"><span class="nm">'+p.name+' :</span> '+(p.out?"خسر":fmt(p.shown)+cur)+'</li>').join("")+'</ul>';
+}
+function popMoney(delta){
+ const gain=delta>0;
+ $("moneypop").innerHTML='<span class="'+(gain?"gain":"loss")+'">'+(gain?"+":"−")+fmt(Math.abs(delta))+' <i>$</i></span>';
+}
+function changeMoney(p,delta,silent){
+ p.from=p.shown;p.money+=delta;p.t0=performance.now();
+ holdBig={p,until:p.t0+MONEY_TIME+400};
+ if(calmDice)p.shown=p.money;
+ if(!silent&&delta)popMoney(delta);
+ trackDebt(p);
+}
+/* ===== el rasid el salb: 3andek DEBT_LAPS lafat (te3dia men GO) bech terja3 fou9 el sfar ===== */
+const DEBT_LAPS=2;
+let over=false;
+const alive=()=>PLAYERS.filter(p=>!p.out);
+const eligible=p=>!p.out&&!p.jail; /* ynajjem yebi3 wala yzayed fel mazad */
+function toast(msg){$("moneypop").innerHTML='<span class="loss" dir="rtl" style="font-size:1.3rem">'+msg+'</span>';}
+function trackDebt(p){
+ if(p.money<0&&!p.debt)p.debt={left:DEBT_LAPS};
+ else if(p.money>=0)p.debt=null;
+ renderDebt();
+}
+function renderDebt(){
+ const list=alive().filter(p=>p.debt);
+ $("debt").innerHTML=list.map(p=>'<div class="warnbox"><b style="color:'+p.hud+'">⚠️ '+p.name+'</b><span>الرصيد بالسالب</span><span>'+(p.debt.left>=2?"مازالتلك لفتين":"مازالتلك لفة وحدة")+'</span></div>').join("");
+ $("debt").hidden=!list.length;
+}
+function feedPot(amount){if(amount>0){pot+=amount;drawPot();puff(POT.x,POT.z,14,.8);}}
+function dropAuction(p){if(auction&&(auction.seller===p||auction.bidder===p)){auction.bidder=null;endAuction();}}
+/* el khsara: amlakou lkol terja3 lel dawla w ay la3eb ynajjem yechriha */
+function bankrupt(player){
+ dropAuction(player);
+ player.out=true;player.debt=null;player.jailFree=0;
+ T.forEach((t,i)=>{
+  if(OWNER[i]!==player)return;
+  delete OWNER[i];MORTGAGED[i]=false;
+  if(HOUSES[i]){HOUSES[i]=0;drawHouses(i);}
+  paintTile(i);
+ });
+ freeFromJail(player);passedGoFor(player);
+ scene.remove(player.piece);
+ holdBig=null;playAgain=false;
+ renderDebt();closeSell();
+ const left=alive();
+ if(left.length===1){showWinner(left[0],player);return;}
+ endTurn();
+ toast(player.name+" خسر: أملاكو رجعت للدولة");
+}
+function passedGoFor(player){PLAYERS.forEach(o=>{if(o.jail)o.jail.need.delete(player);});}
+function showWinner(winner,loser){
+ over=true;
+ turn=PLAYERS.indexOf(winner);showTurn();hideDeed();
+ $("roll").disabled=true;syncAuctionBtn();
+ $("over").innerHTML='<div class="sellbox" role="dialog" aria-label="نهاية اللعبة"><div class="cup">🏆</div><h3 style="color:'+winner.hud+'">'+winner.name+' ربح!</h3><p>'+loser.name+' خسر: رصيدو قعد بالسالب بعد لفتين</p><div class="acts"><button type="button" class="ok" id="again">لعبة جديدة</button></div></div>';
+ $("over").hidden=false;
+ $("again").onclick=()=>location.reload();
+}
+function tickMoney(){
+ const now=performance.now();let busy=false;
+ PLAYERS.forEach(p=>{
+  if(p.shown===p.money)return;
+  busy=true;
+  const k=Math.min(1,(now-p.t0)/MONEY_TIME);
+  p.shown=k>=1?p.money:Math.round((p.from+(p.money-p.from)*(k*k*(3-2*k)))/10)*10;
+ });
+ if(busy||bigPlayer()!==lastBig)renderPurse();
+}
+/* purse js:end */
+function showTurn(){
+ renderPurse();
+ renderMyProps();
+ $("turn").textContent="دور: "+PLAYERS[turn].name;
+
+}
+showTurn();
+$("roll").onclick=()=>{
+ if(throwing||moving)return;
+ hideDeed();closeDraw();closeSell();
+ let run=null;
+ /* nakhtarou ramya muddet-ha bin 2.5 w 4.5 thwani */
+ for(let n=0;n<150;n++){
+  const next=simulate();if(!next)continue;
+  /* el nard ma yet3addech 3al blasa mta3 el sandou9 wala el kourout */
+  if(!next.frames.every(f=>f.every(b=>[SPOT,CARDS].every(c=>Math.hypot(b.p[0]-c.x,b.p[2]-c.z)>1.55)&&(!pot||Math.hypot(b.p[0]-POT.x,b.p[2]-POT.z)>1.8))))continue;
+  run=next;
+  const seconds=next.frames.length/60/SLOW;
+  if(seconds>=2.5&&seconds<=4.5)break;
+ }
+ if(!run)return;
+ $("roll").disabled=true;$("result").textContent="...";
+ hold=0;
+ throwing={start:performance.now(),run,seen:0,trail:[0,0]};
+};
+/* ===== ghobra: 7bibet sghar yatl3ou men ta7t el nard wel baydha w ydhoubou ===== */
+const dustMap=tex(64,64,g=>{
+ const fade=g.createRadialGradient(32,32,0,32,32,32);
+ fade.addColorStop(0,"rgba(255,255,255,1)");fade.addColorStop(.55,"rgba(255,255,255,.55)");fade.addColorStop(1,"rgba(255,255,255,0)");
+ g.fillStyle=fade;g.fillRect(0,0,64,64);
+});
+const dust=Array.from({length:120},()=>{
+ const sprite=new THREE.Sprite(new THREE.SpriteMaterial({map:dustMap,color:"#cdb48a",transparent:true,depthWrite:false,opacity:0}));
+ sprite.visible=false;scene.add(sprite);
+ return{sprite,age:1,life:1,v:[0,0,0],at:[0,0,0],size:.1,power:0};
+});
+let nextDust=0;
+function puff(x,z,count,power){
+ for(let i=0;i<count;i++){
+  const d=dust[nextDust++%dust.length],a=rand(0,6.2832),out=rand(.25,.8);
+  d.age=0;d.life=rand(.55,.95);d.size=rand(.14,.26);d.power=power;
+  d.at=[x+Math.cos(a)*.22,rand(.05,.14),z+Math.sin(a)*.22];
+  d.v=[Math.cos(a)*out,rand(.12,.45),Math.sin(a)*out];
+  d.sprite.visible=true;
+ }
+}
+/* ghobra kif el nard yodhrob el ga3a wala yet7ak 3liha */
+function raiseDust(frames,at){
+ for(let j=Math.max(2,throwing.seen+1);j<=at;j++)for(let n=0;n<2;n++){
+  const now=frames[j][n].p,old=frames[j-1][n].p,older=frames[j-2][n].p;
+  if(now[1]>.62)continue;
+  const fall=old[1]-older[1];
+  if(fall<-.025&&now[1]-old[1]-fall>.025)puff(now[0],now[2],7,.75);
+  throwing.trail[n]+=Math.hypot(now[0]-old[0],now[2]-old[2]);
+  if(throwing.trail[n]>.2){throwing.trail[n]=0;puff(now[0],now[2],2,.55);}
+ }
+ throwing.seen=Math.max(throwing.seen,at);
+}
+function animateDust(dt){
+ dust.forEach(d=>{
+  if(!d.sprite.visible)return;
+  d.age+=dt;
+  if(d.age>=d.life){d.sprite.visible=false;return;}
+  const k=d.age/d.life,drag=Math.exp(-3*dt);
+  d.v=d.v.map(v=>v*drag);
+  d.at=plus(d.at,d.v,dt);
+  d.sprite.position.set(...d.at);
+  d.sprite.scale.setScalar(d.size*(1+2.2*k));
+  d.sprite.material.opacity=d.power*(1-k)*Math.min(1,k*8);
+ });
+}
+/* ===== el camera: tabba3 el nard, w ba3d tet3adda lel baydha ===== */
+const onDice={amount:0,focus:[0,0,0],spread:1};
+const onPawn={amount:0,focus:[0,0,0],turn:0,player:0};
+let hold=0; /* ba3d el wsoul: el camera to93ed 3al baydha lin hal wa9t */
+const ease=(rate,dt)=>1-Math.exp(-rate*dt);
+const GLIDE=3.2;
+/* ykhalli el zewya bin -180 w 180, bech el camera ddour dima mel tri9 el 9sira */
+const wrap=a=>Math.atan2(Math.sin(a),Math.cos(a));
+/* el zewya eli tet9ra biha ktibet el mouraba3 i. el arkan (ma 3ada GO) ktibet-hom mayla b 45 */
+const readYaw=i=>i%10?-place(i).r:i?Math.PI/4-i/10*Math.PI/2:0;
+function followDice(dt){
+ const on=!calmDice&&Boolean(throwing||(moving&&performance.now()<moving.since-LEAD));
+ if(throwing&&!calmDice){
+  const [a,b]=dice.map(d=>[d.position.x,d.position.y,d.position.z]);
+  const mid=[(a[0]+b[0])/2,(a[1]+b[1])/4,(a[2]+b[2])/2],wide=Math.hypot(...plus(a,b,-1));
+  onDice.focus=plus(onDice.focus,plus(mid,onDice.focus,-1),ease(8,dt));
+  /* n7allou el kadr bsor3a w nsakrouh bechwaya, bech 7atta nard ma yokhrej */
+  onDice.spread+=(wide-onDice.spread)*ease(wide>onDice.spread?12:2,dt);
+ }
+ onDice.amount+=((on?1:0)-onDice.amount)*ease(on?2.6:GLIDE,dt);
+}
+function followPawn(dt){
+ const on=!calmDice&&(moving?performance.now()>=moving.since-LEAD:!throwing&&performance.now()<hold);
+ if(on){
+  if(moving)onPawn.player=moving.player;
+  const player=PLAYERS[onPawn.player],at=player.piece.position;
+  const goal=[at.x,.3,at.z];
+  /* el zewya mta3 el mouraba3 eli mechi liha el baydha */
+  const tile=moving&&performance.now()>=moving.since?(moving.jumpTo!==undefined?moving.jumpTo:(player.at+moving.dir+40)%40):player.at;
+  const turnTo=wrap(readYaw(tile)-cam.yaw);
+  if(onPawn.amount<.02){onPawn.focus=goal;onPawn.turn=turnTo;}
+  else{
+   onPawn.focus=plus(onPawn.focus,plus(goal,onPawn.focus,-1),ease(7,dt));
+   onPawn.turn+=wrap(turnTo-onPawn.turn)*ease(3.5,dt);
+  }
+ }
+ onPawn.amount+=((on?1:0)-onPawn.amount)*ease(GLIDE,dt);
+}
+function animateDice(){
+ if(!throwing)return;
+ const {frames,values}=throwing.run,last=frames.length-1;
+ const at=calmDice?last:Math.min(last,Math.floor((performance.now()-throwing.start)/1000*60*SLOW));
+ frames[at].forEach((f,n)=>{dice[n].position.set(...f.p);dice[n].quaternion.set(...f.q);});
+ if(!calmDice)raiseDust(frames,at);
+ if(at===last){
+  const [a,b]=values;
+  playAgain=(a===b);
+  $("result").textContent=a+" + "+b+" = "+(a+b)+(playAgain?" (دوبل!)":"");
+  throwing=null;
+  doubles=playAgain?doubles+1:0;
+  if(doubles===3){
+   /* telet dobl wara ba3dhom: lel sijn toul, bla ma yemchi 9addech jab el nard */
+   playAgain=false;doubles=0;
+   $("result").textContent+=" • ثالث دوبل: للسجن!";
+   startMove(PLAYERS[turn],1,{jumpTo:10,jailing:true,since:performance.now()+WAIT});
+   return;
+  }
+  moving={player:turn,left:a+b,total:a+b,dir:1,passed:false,dice:$("result").textContent,since:performance.now()+WAIT};
+ }
+}
+/* el baydha temchi mouraba3 b mouraba3, b na9za sghira */
+/* WAIT: 9bal ma tetharrek el baydha (to9ra el nard). LEAD: el camera tabda t9arreb 9bal el 7araka.
+   HOP: muddet kol na9za. STAY: el camera to93ed ba3d el wsoul */
+const HOP=440,WAIT=1500,LEAD=850,STAY=1000;
+const tileName=i=>i===0?"GO":T[i].name;
+/* ===== ta2thir el kourout: kol karta ta3mel chay ===== */
+/* gain/lose: flous | each: kol la3eb y3ati | pay: ti3ti kol la3eb | to: temchi lel mouraba3 | near: a9rab ma7atta (kra x2)
+   back: terja3 | jail: lel sijn | free: karta "ekhrej men el sijn" | fix: ta9lid el dyar wel hotelet */
+const LUCK_FX=[{to:0},{to:39},{to:25},{to:26},{to:9},{near:1},{back:3},{jail:1},{free:1},{gain:10000},{gain:5000},{gain:15000},{gain:5000},{each:1000},{lose:3000},{lose:4000},{lose:6000},{pay:2000},{fix:[2500,10000]}];
+const CHEST_FX=[{gain:15000},{gain:5000},{gain:12000},{each:1500},{each:1500},{gain:6000},{gain:10000},{free:1},{to:0},{lose:4000},{lose:5000},{lose:10000},{lose:2500},{pay:1000},{lose:2000},{lose:1500},{lose:6000},{jail:1},{fix:[4000,12000]}];
+if(LUCK_FX.length!==LUCK.length||CHEST_FX.length!==CHEST.length)throw new Error("kourout w ta2thirathom ma ysawech");
+LUCK.forEach((c,i)=>{c.fx=LUCK_FX[i];});CHEST.forEach((c,i)=>{c.fx=CHEST_FX[i];});
+let pending=null;
+const STATIONS=[5,15,25,35];
+function startMove(player,steps,extra){
+ moving={player:PLAYERS.indexOf(player),left:steps,total:0,dir:1,passed:false,dice:"كرتة",since:performance.now()+900,...extra};
+}
+function resolveCard(){
+ if(!pending)return;
+ const{player,card}=pending;pending=null;
+ const fx=card.fx,rest=alive().filter(x=>x!==player);
+ /* el khlas kamel (el rasid ynajjem ywalli salb). khlas lel bank = lel khazna */
+ const pay=(from,to,amount)=>{changeMoney(from,-amount,true);if(to)changeMoney(to,amount,true);else feedPot(amount);return amount;};
+ let net=0,note="";
+ if(fx.gain){changeMoney(player,fx.gain,true);net=fx.gain;}
+ else if(fx.lose)net=-pay(player,null,fx.lose);
+ else if(fx.each)rest.forEach(o=>{net+=pay(o,player,fx.each);});
+ else if(fx.pay)rest.forEach(o=>{net-=pay(player,o,fx.pay);});
+ else if(fx.fix){
+  /* ta9lid el dyar: [soum 3al dar, soum 3al hotel] */
+  let houses=0,hotels=0;
+  T.forEach((x,i)=>{if(OWNER[i]!==player)return;const h=HOUSES[i]||0;if(h===5)hotels++;else houses+=h;});
+  const due=houses*fx.fix[0]+hotels*fx.fix[1];
+  if(due){const paid=pay(player,null,due);net=-paid;note=" • خلّص "+fmt(paid)+" صيانة";}
+  else note=" • ما عندك حتى دار: ما خلّصتش شي";
+ }
+ else if(fx.free){player.jailFree=(player.jailFree||0)+1;note=" • احتفظت بكرتة اخرج من السجن";}
+ /* el ra9m el kbir yo93ed 3la sa7eb el karta */
+ holdBig={p:player,until:performance.now()+MONEY_TIME+400};
+ if(net)popMoney(net);
+ if(note)$("result").textContent=player.name+note;
+ let steps=null;
+ if(fx.to!==undefined)steps=(fx.to-player.at+40)%40;
+ if(steps){startMove(player,steps);return;}
+ if(fx.near){const st=STATIONS.find(i=>i>player.at)??STATIONS[0];startMove(player,(st-player.at+40)%40,{rentMult:2});return;}
+ if(fx.back){startMove(player,fx.back,{dir:-1});return;}
+ if(fx.jail){startMove(player,1,{jumpTo:10,jailing:true});return;}
+ endTurn();
+}
+function animatePawn(){
+ if(!moving)return;
+ const k=(performance.now()-moving.since)/(calmDice?1:HOP);
+ if(k<0)return;
+ const player=PLAYERS[moving.player],next=moving.jumpTo!==undefined?moving.jumpTo:(player.at+moving.dir+40)%40,t=Math.min(1,k);
+ const from=spotOn(player.at,moving.player),to=spotOn(next,moving.player);
+ player.piece.position.set(from.x+(to.x-from.x)*t,Math.sin(Math.PI*t)*.4,from.z+(to.z-from.z)*t);
+ if(t<1)return;
+ const prevTile=player.at;
+ player.at=next;moving.left--;moving.since=performance.now();
+ repositionTile(prevTile,moving.player);
+ repositionTile(next,moving.player);
+ /* ghobra kol ma tenzel 3al ga3a, w akther fi ekher na9za */
+ if(!calmDice)puff(to.x,to.z,moving.left?7:12,moving.left?.7:.85);
+ if(next===0&&moving.dir===1&&moving.jumpTo===undefined)moving.passed=true;
+ if(moving.passed)passedGo(player);
+ if(moving.left)return;
+ $("result").textContent=moving.dice+" • "+player.name+" وصل: "+tileName(next)+(moving.passed?" • تعدّيت من GO: +20.000":"");
+ /* kol el flous eli tetbaddel fi hedhi el wa9fa, ya3ni raqm wa7ed fi west el chacha */
+ let net=0,note="";
+ const debt=player.debt;
+ if(moving.passed){changeMoney(player,GO_BONUS,true);net+=GO_BONUS;}
+ /* mouraba3 el dhariba: yenqess men flousek */
+ if(T[next].tax||T[next].ring){const fee=priceOf(T[next]);changeMoney(player,-fee,true);net-=fee;feedPot(fee);}
+ /* mawkef majjani: takhou el flous el mjam3a mel dharayeb lkol */
+ if(T[next].parking&&pot){
+  changeMoney(player,pot,true);net+=pot;note=" • خذا "+fmt(pot)+" من فلوس الضرائب";
+  pot=0;drawPot();puff(POT.x,POT.z,22,.9);
+ }
+ /* ardh 3and ghayrek: tkhallas el kra l sa7bha (yekhlas bel mawjoud ken ma kfetch) */
+ const owner=OWNER[next];
+ let freeStay=null;
+ if(owner&&owner!==player&&owner.jail)freeStay=owner.name+" في السجن: ما تخلّصش كراء";
+ else if(owner&&owner!==player){
+  const rent=rentOf(next,owner,moving.total)*(moving.rentMult||1);
+  changeMoney(owner,rent,true);changeMoney(player,-rent,true);net-=rent;
+  note=" • دفع "+fmt(rent)+" كراء لـ "+owner.name;
+ }
+ if(note)$("result").textContent+=note;
+ if(net)popMoney(net);
+ else if(freeStay)toast(freeStay);
+ /* lafa kemla w el rasid mazel salb: tna9es lafa, w ken wfaw yekhsar */
+ if(moving.passed&&debt&&player.debt===debt){
+  debt.left--;renderDebt();
+  if(debt.left<=0){moving=null;hold=performance.now()+STAY;bankrupt(player);return;}
+ }
+ const offered=showDeed(next,player);
+ hold=performance.now()+STAY;
+ const drew=T[next].luck?"luck":T[next].chest?"chest":null;
+ const jailing=moving.jailing;
+ moving=null;
+ /* el karta tetsa77eb, w el dor ma ytbaddelch 7atta el la3eb ya3mel "mouwafe9" w ta3mel el karta mafou3ha */
+ if(drew)pending={player,kind:drew,card:startDraw(drew)};
+ else if(T[next].gojail){startMove(player,1,{jumpTo:10,jailing:true});}
+ else{
+  if(jailing||T[next].jail){
+   goJail(player);
+   $("result").textContent=player.name+" دخل السجن • يخرج كي يعدّي كل لاعب من GO";
+  }
+  if(offered){afterDeed=endTurn;$("roll").disabled=true;}
+  else endTurn();
+ }
+}
+/* ===== el sijn: 9ob3a 3D mta3 sejn w yetna7a ba3d ma el ba9in kol yet3addew men GO ===== */
+function jailHat(player,on){
+ if(on&&!player.hat){
+  const h=new THREE.Group();
+  const white=mat("#f4f4f0",.6),dark=mat("#1b1b1b",.6);
+  add(new THREE.CylinderGeometry(.072,.082,.055,24),white,0,.425,0,h);
+  add(new THREE.CylinderGeometry(.077,.080,.018,24),dark,0,.425,0,h);
+  add(new THREE.CylinderGeometry(.073,.073,.012,24),dark,0,.455,0,h);
+  add(new THREE.CylinderGeometry(.095,.095,.008,16,1,false,-Math.PI/3,2*Math.PI/3),dark,0,.402,0,h);
+  player.piece.add(h);
+  player.hat=h;
+ }
+ if(!on&&player.hat){
+  player.piece.remove(player.hat);
+  player.hat=null;
+ }
+}
+function goJail(player){
+ player.jail={need:new Set(alive().filter(x=>x!==player))};
+ jailHat(player,true);
+ dropAuction(player); /* el masjoun ma ynajjemch yebi3 wala yzayed */
+}
+function freeFromJail(player){player.jail=null;jailHat(player,false);}
+/* kol ma wahed yet3adda men GO, yetna7a men "yestanna" mta3 el masjounin */
+function passedGo(player){PLAYERS.forEach(o=>{if(o.jail)o.jail.need.delete(player);});}
+function endTurn(){
+ if(over)return;
+ /* bita9et el idara mta3 el la3eb eli wfa dourou tetsaker */
+ if($("deed").classList.contains("manage-open"))hideDeed();
+ const notes=[];
+ if(playAgain&&!PLAYERS[turn].jail&&!PLAYERS[turn].out){
+  playAgain=false;
+  showTurn();
+  $("result").textContent=PLAYERS[turn].name+" جاب دوبل! يعاود يلعب";
+  $("roll").disabled=false;
+  return;
+ }
+ playAgain=false;doubles=0;
+ for(let k=0;k<PLAYERS.length;k++){
+  turn=(turn+1)%PLAYERS.length;
+  const p=PLAYERS[turn];
+  if(p.out)continue;
+  if(!p.jail)break;
+  if(p.jail.need.size===0){freeFromJail(p);notes.push(p.name+" خرج من السجن");break;}
+  if(freeCards(p)>0){p.jailFree--;freeFromJail(p);notes.push(p.name+" استعمل كرتة اخرج من السجن");break;}
+  /* ken kol el la3bin masjounin, ma 3ad yestenna 7ad: yetna7a el sijn 3al mawjoud */
+  if(alive().every(x=>x.jail)){freeFromJail(p);notes.push(p.name+" خرج من السجن");break;}
+  notes.push(p.name+" مازال في السجن: يعدّي دورو");
+ }
+ showTurn();
+ if(notes.length)$("result").textContent=notes.join(" • ");
+ $("roll").disabled=false;
+}
+
+/* ===== zouz blayes b rasif: wa7da lel sandou9 w el mo9abla lel kourout ===== */
+const SPOT={x:-2.85,z:2.85},CARDS={x:2.85,z:-2.85},ANGLE=-Math.PI/4,BIG=1.3,FACING=ANGLE+Math.PI; /* mayel kif ktibet el sejn */
+const PAD={w:1.95,d:1.45,edge:.15,floor:.045};
+function pad(spot){
+ const g=new THREE.Group();g.position.set(spot.x,0,spot.z);g.rotation.y=ANGLE;scene.add(g);
+ const stones=[mat("#d8d4ca",.9),mat("#bfbab0",.9)];
+ add(new THREE.BoxGeometry(PAD.w-.04,PAD.floor,PAD.d-.04),mat("#a9a49a",.95),0,PAD.floor/2,0,g);
+ /* nafs el 7jar mta3 el rasif */
+ const row=(length,count,place)=>{
+  const step=length/count;
+  for(let i=0;i<count;i++)place(-length/2+step*(i+.5),step-.015,stones[i%2]);
+ };
+ [-1,1].forEach(side=>{
+  row(PAD.w,8,(at,size,m)=>add(new THREE.BoxGeometry(size,.09,PAD.edge),m,at,.045,side*(PAD.d-PAD.edge)/2,g));
+  row(PAD.d-2*PAD.edge,5,(at,size,m)=>add(new THREE.BoxGeometry(PAD.edge,.09,size),m,side*(PAD.w-PAD.edge)/2,.045,at,g));
+ });
+}
+pad(SPOT);pad(CARDS);
+
+/* el sandou9 el kbir: fergh men dakhel w ghtah yet7al */
+function bigChest(){
+ const g=new THREE.Group();
+ const wood=new THREE.MeshStandardMaterial({color:"#8a5a2b",roughness:.75,side:THREE.DoubleSide});
+ const dark=mat("#4e2f15",.85),gold=new THREE.MeshStandardMaterial({color:"#e0ac2b",metalness:.65,roughness:.3});
+ const inside=new THREE.MeshStandardMaterial({color:"#ffcf5a",emissive:"#ffb020",emissiveIntensity:.5});
+ const box=(parent,w,h,d,m,x,y,z)=>add(new THREE.BoxGeometry(w,h,d),m,x,y,z,parent);
+ box(g,1,.06,.62,dark,0,.03,0);
+ [-.28,.28].forEach(z=>box(g,1,.36,.06,wood,0,.24,z));
+ [-.47,.47].forEach(x=>box(g,.06,.36,.5,wood,x,.24,0));
+ box(g,.88,.02,.5,inside,0,.24,0);
+ [-.31,.31].forEach(z=>{box(g,1.03,.045,.025,gold,0,.42,z);box(g,1.03,.045,.025,gold,0,.08,z);[-.32,.32].forEach(x=>box(g,.085,.38,.025,gold,x,.25,z));});
+ [-.505,.505].forEach(x=>{box(g,.025,.045,.62,gold,x,.42,0);box(g,.025,.045,.62,gold,x,.08,0);});
+ box(g,.17,.17,.03,gold,0,.34,.33);box(g,.035,.07,.012,dark,0,.32,.35);
+ /* el ghta: yet7al men el wra */
+ const lid=new THREE.Group();lid.position.set(0,.44,-.31);g.add(lid);
+ const dome=(len,r,m,x)=>{
+  const geo=new THREE.CylinderGeometry(r,r,len,28,1,false,0,Math.PI);geo.rotateZ(Math.PI/2);
+  return add(geo,m,x,0,.31,lid);
+ };
+ dome(1,.31,wood,0);
+ [-.32,.32].forEach(x=>dome(.085,.322,gold,x));
+ [-.505,.505].forEach(x=>dome(.025,.322,gold,x));
+ box(lid,1.03,.045,.025,gold,0,.015,.62);box(lid,.09,.1,.025,gold,0,-.02,.635);
+ return{g,lid};
+}
+/* el sandou9 dima ma7tout fi blastou, msakker */
+const treasure=bigChest();
+treasure.g.position.set(SPOT.x,PAD.floor,SPOT.z);treasure.g.rotation.y=FACING;treasure.g.scale.setScalar(BIG);
+scene.add(treasure.g);
+
+/* rozmet kourout el 7adh fou9 el blasa el mo9abla */
+const luckTop=tex(512,350,g=>{
+ g.fillStyle="#f7c415";g.fillRect(0,0,512,350);
+ g.strokeStyle="#fff8e6";g.lineWidth=18;g.strokeRect(20,20,472,310);
+ g.strokeStyle="#10304a";g.lineWidth=5;g.strokeRect(38,38,436,274);
+ g.textAlign="center";g.textBaseline="middle";g.fillStyle="#10304a";
+ g.font="900 150px system-ui,sans-serif";g.fillText("؟",256,138);
+ g.direction="rtl";
+ g.font='800 76px "Noto Naskh Arabic","Geeza Pro",Tahoma,Arial,sans-serif';
+ g.fillText("الحظ",256,252,380);
+});
+{
+ const W=1.26,D=.86,H=.014,N=32;
+ const stack=new THREE.Group();stack.position.set(CARDS.x,PAD.floor,CARDS.z);stack.rotation.y=ANGLE;scene.add(stack);
+ const paper=[mat("#fff8e6",.8),mat("#e7dcc0",.85)];
+ /* kol karta m7aweda chwaya bech tban rozma 7a9i9iya */
+ for(let i=0;i<N;i++){
+  const card=add(new THREE.BoxGeometry(W,H-.002,D),paper[i%2],Math.sin(i*2.3)*.012,H*(i+.5),Math.cos(i*1.7)*.012,stack);
+  card.rotation.y=Math.sin(i*3.1)*.025;
+ }
+ const face=add(new THREE.PlaneGeometry(W,D),new THREE.MeshStandardMaterial({map:luckTop,roughness:.6}),0,H*N+.002,0,stack);
+ face.rotation.x=-Math.PI/2;face.castShadow=false;
+
+ /* ===== el karta eli tetsa77eb: tetla3 men el rozma (wala men el sandou9), tet9alleb w tji 9oddem el camera ===== */
+ const flyer=new THREE.Group();flyer.visible=false;scene.add(flyer);
+ const onTop=m=>{m.depthTest=false;return m;};
+ const body=add(new THREE.BoxGeometry(W,D,H),onTop(mat("#fff8e6",.8)),0,0,0,flyer);body.castShadow=body.receiveShadow=false;body.renderOrder=10;
+ const frontMat=onTop(new THREE.MeshBasicMaterial({toneMapped:false}));
+ const front=new THREE.Mesh(new THREE.PlaneGeometry(W,D),frontMat);front.position.z=H/2+.002;front.renderOrder=12;flyer.add(front);
+ const back=new THREE.Mesh(new THREE.PlaneGeometry(W,D),onTop(new THREE.MeshStandardMaterial({map:luckTop,roughness:.6})));
+ back.rotation.y=Math.PI;back.position.z=-H/2-.002;back.renderOrder=11;flyer.add(back);
+ /* dhahr karta el sandou9 */
+ const chestBack=tex(512,350,g=>{
+  g.fillStyle="#17406e";g.fillRect(0,0,512,350);
+  g.strokeStyle="#e0ac2b";g.lineWidth=18;g.strokeRect(20,20,472,310);
+  g.strokeStyle="#f6e3a1";g.lineWidth=5;g.strokeRect(38,38,436,274);
+  g.fillStyle="#e0ac2b";g.beginPath();g.arc(256,130,62,0,Math.PI*2);g.fill();
+  g.strokeStyle="#17406e";g.lineWidth=7;g.beginPath();g.arc(256,130,44,0,Math.PI*2);g.stroke();
+  g.textAlign="center";g.textBaseline="middle";g.direction="rtl";
+  g.fillStyle="#fff4d6";g.font='800 56px "Noto Naskh Arabic","Geeza Pro",Tahoma,Arial,sans-serif';g.fillText("الصندوق البلدي",256,252,380);
+ });
+ const BACKS={luck:luckTop,chest:chestBack};
+ const Y=new THREE.Vector3(0,1,0),flat=()=>new THREE.Quaternion().setFromEuler(new THREE.Euler(Math.PI/2,0,0));
+ /* wa9fa: el wejh ellli fou9 houwa el dhahr (-z). el sandou9: el karta fi west el fergh, sghira bech tkhallik fih */
+ const rest={
+  luck:{pos:new THREE.Vector3(CARDS.x,PAD.floor+H*N+H/2+.004,CARDS.z),q:new THREE.Quaternion().setFromAxisAngle(Y,ANGLE).multiply(flat()),size:1},
+  chest:{pos:new THREE.Vector3(SPOT.x,PAD.floor+.27*BIG,SPOT.z),q:new THREE.Quaternion().setFromAxisAngle(Y,FACING).multiply(flat()),size:.6}
+ };
+ const fwd=new THREE.Vector3(),hover=new THREE.Vector3(),pos=new THREE.Vector3();
+ const DIST=5,OPEN=1.95,inOut=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2;
+ let kind="luck",phase="idle",k=0,lidK=0,wait=0;
+ const setLid=()=>{treasure.lid.rotation.x=-OPEN*inOut(lidK);};
+ const solid=on=>{body.material.depthTest=frontMat.depthTest=back.material.depthTest=on;};
+ startDraw=which=>{
+  kind=which;lidK=0;setLid();
+  const old=frontMat.map;
+  const card=(which==="chest"?chestDeck:luckDeck)();
+  frontMat.map=cardFace(card,which);frontMat.needsUpdate=true;if(old)old.dispose();
+  back.material.map=BACKS[which];back.material.needsUpdate=true;
+  phase="wait";wait=.9;k=0;flyer.visible=false;$("luckbar").hidden=true;
+  return card;
+ };
+ closeDraw=()=>{
+  $("luckbar").hidden=true;
+  if(phase==="out"||phase==="show")phase="back";
+  else if(phase==="opening")phase="closing";
+  else if(phase==="wait"){phase="idle";flyer.visible=false;}
+ };
+ $("luckok").onclick=()=>{closeDraw();resolveCard();};
+ updateDraw=dt=>{
+  if(phase==="idle")return;
+  const quick=calmDice?.05:1;
+  if(phase==="wait"){
+   wait-=dt;if(wait>0)return;
+   if(kind==="chest")phase="opening";else{phase="out";k=0;flyer.visible=true;}
+  }
+  if(phase==="opening"){
+   /* el ghta yet7al, w ba3dou ya5rej el karta */
+   lidK=Math.min(1,lidK+dt/(.8*quick));setLid();
+   if(lidK>=1){phase="out";k=0;flyer.visible=true;}else return;
+  }
+  if(phase==="closing"){
+   lidK=Math.max(0,lidK-dt/(.7*quick));setLid();
+   if(lidK<=0)phase="idle";
+   return;
+  }
+  if(phase==="out"){k=Math.min(1,k+dt/(1.1*quick));if(k>=1){phase="show";$("luckbar").hidden=false;}}
+  else if(phase==="back"){k=Math.max(0,k-dt/(.8*quick));if(k<=0){flyer.visible=false;phase=kind==="chest"?"closing":"idle";return;}}
+  const R=rest[kind],e=inOut(k);
+  fwd.set(0,0,-1).applyQuaternion(camera.quaternion);
+  const visH=2*DIST*Math.tan(camera.fov*Math.PI/360),visW=visH*(camera.aspect||1);
+  const size=Math.min(2.7,.86*visW/W,.8*visH/D);
+  hover.copy(camera.position).addScaledVector(fwd,DIST);
+  pos.lerpVectors(R.pos,hover,e);pos.y+=Math.sin(Math.PI*e)*1.1;
+  flyer.position.copy(pos);
+  flyer.quaternion.copy(R.q).slerp(camera.quaternion,e);
+  flyer.scale.setScalar(R.size+(size-R.size)*e);
+  /* tawwa el karta fi west el sandou9, el 3omq lazem yekhdem. ba3d ma tokhrej, dima fou9 */
+  solid(kind==="chest"&&k<.3);
+ };
+}
+
+/* 3chab khfif barcha, fi blasa wa7da */
+{
+ let k=23;const rnd=(a,b)=>{k=(k*16807)%2147483647;return a+(b-a)*(k/2147483647);};
+ const blade=new THREE.ConeGeometry(.012,.11,3);blade.translate(0,.055,0);
+ const greens=[mat("#6f8f2e",1),mat("#8aa23a",1),mat("#a3ad48",1)];
+ const AT={x:2.95,z:2.85};
+ for(let clump=0;clump<26;clump++){
+  const a=rnd(0,6.283),r=Math.sqrt(rnd(0,1)),cx=AT.x+Math.cos(a)*r*.85,cz=AT.z+Math.sin(a)*r*.65;
+  for(let i=0;i<5;i++){
+   const b=add(blade,greens[(clump+i)%3],cx+rnd(-.05,.05),0,cz+rnd(-.05,.05));
+   b.rotation.set(rnd(-.5,.5),rnd(0,6.283),rnd(-.5,.5));b.scale.y=rnd(.5,1.1);b.castShadow=false;
+  }
+ }
+}
+/* chwaya wra9 chjar tay7in 3al ga3a */
+{
+ const shape=new THREE.Shape();
+ shape.moveTo(-.15,0);shape.quadraticCurveTo(-.05,.1,.15,0);shape.quadraticCurveTo(-.05,-.1,-.15,0);
+ const leaf=new THREE.ShapeGeometry(shape,16);leaf.rotateX(-Math.PI/2);
+ [[-1.7,-2.9,"#4f7d24",.6,1],[3.35,.8,"#d9b62c",2.3,.85],[-3.4,-.7,"#a8bf3a",4.1,.95],[.8,3.45,"#c9822a",1.4,.8],[1.7,-1.1,"#6e9a2f",5.2,.75]].forEach(([x,z,color,turn,size])=>{
+  const g=new THREE.Group();g.position.set(x,.018,z);g.rotation.set(.04,turn,.03);g.scale.setScalar(size);scene.add(g);
+  const m=add(leaf,new THREE.MeshStandardMaterial({color,roughness:.85,side:THREE.DoubleSide}),0,0,0,g);m.castShadow=false;
+  const vein=mat("#5a4a1c",1);
+  add(new THREE.BoxGeometry(.33,.004,.007),vein,-.02,.004,0,g);
+  [-.04,.04].forEach(v=>[-1,1].forEach(side=>{
+   const twig=add(new THREE.BoxGeometry(.07,.003,.004),vein,v,.004,side*.025,g);twig.rotation.y=-side*.7;
+  }));
+ });
+}
+
+/* ===== el mazad ===== */
+const JAIL_BASE=5000,STEPS=[500,1000],AUCTION_TIME=20;
+/* ardh men majmou3a kamla ma tetbe3ch */
+const fullSet=(i,p)=>Boolean(T[i].band)&&T.every((x,k)=>x.band!==T[i].band||OWNER[k]===p);
+const lotInfo=item=>item.jail
+ ?{name:"خروج من السجن",color:"#8d99a8",kind:"بطاقة",price:JAIL_BASE,body:'<div class="row big"><dt>تخرّجك من السجن مرة وحدة، مجانا</dt><dd>'+CUFFS+'</dd></div>'}
+ :deedOf(item.i);
+function closeSell(){$("sell").hidden=true;$("sell").innerHTML="";}
+function sellFrame(html){
+ $("sell").innerHTML='<div class="sellbox" role="dialog" aria-label="المزاد"><button type="button" class="deed-x" id="sellclose" aria-label="إغلاق">×</button>'+html+'</div>';
+ $("sell").hidden=false;$("sellclose").onclick=closeSell;
+ $("sell").onclick=e=>{if(e.target===$("sell"))closeSell();};
+}
+const sellCard=(item,attrs,why)=>{
+ const d=lotInfo(item),m=!item.jail&&MORTGAGED[item.i];
+ return '<button type="button" class="minicard'+(m?' mortgaged':'')+'" style="--c:'+d.color+'" '+attrs+'><span>'+d.name+'</span>'
+  +(item.jail?CUFFS:'')+(m?'<span class="tag">مرهونة</span>':'')+(why?'<span class="why">'+why+'</span>':'')+'</button>';
+};
+function openSell(me=PLAYERS[turn]){
+ if(auction||over)return;
+ if(!eligible(me))me=PLAYERS.find(eligible);
+ if(!me){toast("حتى لاعب ما ينجم يعمل مزاد توا");return;}
+ if(!afterDeed)hideDeed(); /* bita9et el shira2 tab9a kima hiya */
+ const items=T.map((t,i)=>({i})).filter(({i})=>OWNER[i]===me).sort((a,b)=>groupRank(a.i)-groupRank(b.i)||a.i-b.i);
+ if(me.jailFree>0)items.unshift({jail:true});
+ const tabs='<div class="who">'+PLAYERS.map((p,n)=>p.out?'':'<button type="button" data-seller="'+n+'" aria-pressed="'+(p===me)+'" style="--p:'+p.color+'"'+(p.jail?' disabled':'')+'>'+p.name+(p.jail?' (في السجن)':'')+'</button>').join("")+'</div>';
+ sellFrame('<h3>شكون يحب يبيع؟</h3>'+tabs+(items.length
+  ?'<div class="sellgrid">'+items.map((it,n)=>{const locked=!it.jail&&fullSet(it.i,me);return sellCard(it,'data-n="'+n+'"'+(locked?' disabled':''),locked?"منطقة كاملة":"");}).join("")+'</div>'
+  :'<p>ما عندك حتى شي تبيعو</p>'));
+ $("sell").querySelectorAll("[data-seller]").forEach(b=>{b.onclick=()=>openSell(PLAYERS[Number(b.dataset.seller)]);});
+ $("sell").querySelectorAll("[data-n]").forEach(b=>{b.onclick=()=>askPrice(items[Number(b.dataset.n)],me);});
+}
+function askPrice(item,seller){
+ sellFrame('<h3>السعر الافتتاحي</h3><div class="picked">'+sellCard(item,'tabindex="-1"',"")+'</div>'
+  +'<label for="openprice">قدّاش تبدا المزاد؟</label><input id="openprice" inputmode="numeric" autocomplete="off" value="'+fmt(lotInfo(item).price)+'">'
+  +'<div class="err" id="sellerr" aria-live="polite"></div><div class="acts"><button type="button" class="ok" id="sellok">موافق</button><button type="button" id="sellback">رجوع</button></div>');
+ const input=$("openprice");
+ const confirm=()=>{
+  const price=Number(input.value.replace(/[.,\s]/g,""));
+  if(!Number.isInteger(price)||price<=0){$("sellerr").textContent="اكتب سعر صحيح";return;}
+  closeSell();startAuction(item,seller,price);
+ };
+ $("sellok").onclick=confirm;$("sellback").onclick=()=>openSell(seller);
+ input.onkeydown=e=>{if(e.key==="Enter")confirm();};
+}
+const owns=(item,p)=>item.jail?p.jailFree>0:OWNER[item.i]===p&&!fullSet(item.i,p);
+function startAuction(item,seller,price){
+ if(auction||over||!eligible(seller)||!owns(item,seller))return;
+ auction={item,seller,price,bidder:null,open:false,timers:[],ends:0};
+ restartClock();
+ syncAuctionBtn();
+}
+function restartClock(){
+ auction.timers.forEach(clearTimeout);
+ auction.ends=performance.now()+AUCTION_TIME*1000;
+ auction.timers=[setTimeout(()=>{["lotcard","bidbox"].forEach(id=>{if($(id))$(id).classList.add("warn");});},(AUCTION_TIME-DEED_WARN)*1000),setTimeout(endAuction,AUCTION_TIME*1000)];
+ renderAuction();
+}
+/* nafs el khat el abyedh mta3 bita9et el ardh, ykammel men win wsel el wa9t */
+function drawTimer(box){
+ const hold=box.querySelector(".timer"),W=box.offsetWidth+0,H=box.offsetHeight+0;
+ const gone=Math.max(0,AUCTION_TIME-(auction.ends-performance.now())/1000);
+ hold.innerHTML='<svg width="'+W+'" height="'+H+'" viewBox="0 0 '+W+' '+H+'"><rect x="1.5" y="1.5" width="'+(W-3)+'" height="'+(H-3)+'" rx="10" pathLength="100" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="100 100" style="animation-duration:'+AUCTION_TIME+'s;animation-delay:-'+gone+'s"/></svg>';
+ if(AUCTION_TIME-gone<=DEED_WARN)box.classList.add("warn");
+}
+function renderAuction(){
+ const a=auction,d=lotInfo(a.item),who=a.bidder?a.bidder.name:"ما زايد حد";
+ const lot=$("lot");
+ lot.innerHTML='<button type="button" class="minicard" id="lotcard" style="--c:'+d.color+'"><small>🔨 في المزاد</small><span>'+d.name+'</span><span class="bidnow">'+fmt(a.price)+'</span><small>'+who+'</small><span class="timer" aria-hidden="true"></span></button>';
+ lot.hidden=false;lot.style.top=($("purse").offsetTop+$("purse").offsetHeight+12)+"px";
+ drawTimer($("lotcard"));
+ $("lotcard").onclick=()=>{a.open=true;renderAuction();};
+ const veil=$("auction");
+ if(!a.open){veil.hidden=true;veil.innerHTML="";return;}
+ const rows=PLAYERS.filter(p=>p!==a.seller&&eligible(p)).map(p=>{
+  const n=PLAYERS.indexOf(p);
+  return '<div class="bidrow"><b style="color:'+p.hud+'">'+p.name+'</b>'+STEPS.map(step=>'<button type="button" data-p="'+n+'" data-step="'+step+'"'+(a.bidder===p||p.money<a.price+step?' disabled':'')+'>+'+fmt(step)+'</button>').join("")+'</div>';
+ }).join("")||'<div class="who">حتى لاعب ما ينجم يزايد توا</div>';
+ const again=!veil.hidden;
+ veil.innerHTML='<div class="deedbox'+(again?' still':'')+'" id="bidbox"><button type="button" class="deed-x" id="bidclose" aria-label="إغلاق">×</button>'
+  +'<div class="deed" dir="rtl" role="dialog" aria-label="'+d.name+'"><header style="background:'+d.color+';color:'+inkOn(d.color)+'"><small>'+d.kind+(!a.item.jail&&MORTGAGED[a.item.i]?' • مرهونة':'')+' • يبيع فيها '+a.seller.name+'</small><h2>'+d.name+'</h2>'+(a.item.jail?'':'<div class="price">الثمن '+fmt(d.price)+'</div>')+'</header>'
+  +'<dl>'+d.body+'</dl>'+(a.item.jail?'':'<hr><div class="foot">'+d.foot+'<div class="row"><dt>قيمة الرهن</dt><dd>'+fmt(d.mortgage)+'</dd></div></div>')+'</div>'
+  +'<div class="bid" dir="rtl"><div class="who">'+(a.bidder?'وصل المزاد • '+who:'السعر الافتتاحي • '+who)+'</div><span class="bidnow">'+fmt(a.price)+'</span>'+rows
+  +(a.bidder?'':'<button type="button" class="cancel" id="bidcancel">إلغاء المزاد</button>')+'</div><span class="timer" aria-hidden="true"></span></div>';
+ veil.hidden=false;
+ drawTimer($("bidbox"));
+ const shut=()=>{a.open=false;renderAuction();};
+ $("bidclose").onclick=shut;veil.onclick=e=>{if(e.target===veil)shut();};
+ if($("bidcancel"))$("bidcancel").onclick=endAuction;
+ veil.querySelectorAll("[data-step]").forEach(b=>{b.onclick=()=>placeBid(PLAYERS[Number(b.dataset.p)],Number(b.dataset.step));});
+}
+/* kol mzayda tjadded el wa9t */
+function placeBid(player,step){
+ const a=auction;
+ if(!a||!eligible(player)||player===a.seller||player===a.bidder||player.money<a.price+step||performance.now()>=a.ends)return;
+ a.price+=step;a.bidder=player;
+ restartClock();
+}
+function endAuction(){
+ const a=auction;if(!a)return;
+ auction=null;a.timers.forEach(clearTimeout);
+ $("lot").hidden=true;$("lot").innerHTML="";$("auction").hidden=true;$("auction").innerHTML="";
+ const buyer=a.bidder;
+ const paid=Boolean(buyer&&buyer.money>=a.price);
+ if(paid){
+  if(a.item.jail){a.seller.jailFree--;buyer.jailFree=(buyer.jailFree||0)+1;}
+  else{OWNER[a.item.i]=buyer;paintTile(a.item.i);}
+  changeMoney(buyer,-a.price,true);changeMoney(a.seller,a.price);
+ }
+ if(buyer&&!paid)$("moneypop").innerHTML='<span class="loss" style="font-size:1.4rem">تلغى البيع: '+buyer.name+' ما عادش عندو الفلوس</span>';
+ /* ken bita9et el idara ma7loula, tetsaker bech ma to93edch 9dima */
+ if($("deed").classList.contains("manage-open"))hideDeed();
+ renderPurse();renderMyProps();syncAuctionBtn();
+}
+function syncAuctionBtn(){
+ $("auctionbtn").disabled=Boolean(auction||over);
+ if(auction)$("auction").querySelectorAll("[data-step]").forEach(b=>{const p=PLAYERS[Number(b.dataset.p)];b.disabled=!eligible(p)||auction.bidder===p||p.money<auction.price+Number(b.dataset.step);});
+}
+$("auctionbtn").onclick=()=>openSell();
+setInterval(syncAuctionBtn,150);
+
+/* caméra */
+const MAXZOOM=1.3; /* ab3ad 9orb: nos el masafa eli kanet (1.6) */
+const HOME=.85; /* el 9orb el 3adi mta3 el camera: 9arreb men 1 7atta ma yo9tou3ch arkan el plateau */
+const cam={yaw:0,tilt:.75,zoom:HOME};
+const pointers=new Map();let pinch=0;
+const el=renderer.domElement;
+el.addEventListener("pointerdown",e=>{el.setPointerCapture(e.pointerId);pointers.set(e.pointerId,[e.clientX,e.clientY]);pinch=0;});
+el.addEventListener("pointermove",e=>{
+ const old=pointers.get(e.pointerId);if(!old)return;
+ pointers.set(e.pointerId,[e.clientX,e.clientY]);
+ if(pointers.size===1){cam.yaw-=(e.clientX-old[0])*.008;cam.tilt=clamp(cam.tilt-(e.clientY-old[1])*.006,.05,1.3);}
+ else{const [a,b]=[...pointers.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pinch)cam.zoom=clamp(cam.zoom*pinch/d,.45,MAXZOOM);pinch=d;}
+});
+["pointerup","pointercancel"].forEach(n=>el.addEventListener(n,e=>{pointers.delete(e.pointerId);pinch=0;}));
+el.addEventListener("wheel",e=>{e.preventDefault();cam.zoom=clamp(cam.zoom*(1+Math.sign(e.deltaY)*.08),.45,MAXZOOM);},{passive:false});
+function resize(){
+ const w=$("stage").clientWidth||1,h=$("stage").clientHeight||1;
+ renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();
+}
+new ResizeObserver(resize).observe($("stage"));resize();
+let lastTick=performance.now();
+renderer.setAnimationLoop(()=>{
+ const tick=performance.now(),dt=Math.min(.05,(tick-lastTick)/1000);lastTick=tick;
+ animateDice();
+ animatePawn();
+ tickMoney();
+ const half=Math.tan(camera.fov*Math.PI/360);
+ followDice(dt);
+ followPawn(dt);
+ animateDust(dt);
+ const fit=half*Math.min(1,camera.aspect),far=9/fit*cam.zoom;
+ /* bideya w nheya rtab: el camera ma ten6ar-ch fard marra */
+ const soft=a=>a*a*(3-2*a),sd=soft(onDice.amount),sw=soft(onPawn.amount);
+ const share=Math.max(1,sd+sw),d=sd/share,w=sw/share;
+ const nearDice=Math.min(far,(3.4+onDice.spread*.9)/fit),nearPawn=Math.min(far,2.4/fit);
+ const r=far+(nearDice-far)*d+(nearPawn-far)*w;
+ const aim=onDice.focus.map((v,i)=>v*d+onPawn.focus[i]*w);
+ const yaw=cam.yaw+onPawn.turn*sw;
+ camera.position.set(aim[0]+r*Math.sin(cam.tilt)*Math.sin(yaw),aim[1]+r*Math.cos(cam.tilt),aim[2]+r*Math.sin(cam.tilt)*Math.cos(yaw));
+ camera.lookAt(...aim);
+ updateDraw(dt);
+ renderer.render(scene,camera);
+});
+})();
+</script>
+
+</body></html>
